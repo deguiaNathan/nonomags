@@ -1,0 +1,383 @@
+{
+  "appName": "LPG Inventory",
+  "package": "com.lpginventory",
+  "version": "1.0.0",
+
+  "enums": {
+    "UserRole": {
+      "values": ["OWNER", "ADMIN", "STORE_MANAGER", "STAFF", "DRIVER"],
+      "labels": {
+        "OWNER": "Owner",
+        "ADMIN": "Admin",
+        "STORE_MANAGER": "Store Manager",
+        "STAFF": "Staff",
+        "DRIVER": "Driver"
+      }
+    },
+    "TankStatus": {
+      "values": ["FILLED", "EMPTY", "FOR_REFILL", "DAMAGED", "FOR_RETURN"],
+      "colors": {
+        "FILLED": "#2E7D32",
+        "EMPTY": "#E65100",
+        "FOR_REFILL": "#1565C0",
+        "DAMAGED": "#C62828",
+        "FOR_RETURN": "#616161"
+      },
+      "labels": {
+        "FILLED": "Filled",
+        "EMPTY": "Empty",
+        "FOR_REFILL": "For Refill",
+        "DAMAGED": "Damaged",
+        "FOR_RETURN": "For Return"
+      }
+    },
+    "MovementType": {
+      "values": ["STOCK_IN", "STOCK_OUT", "ADJUSTMENT", "REVERSAL", "RETURN_IN", "REFILL_SEND", "REFILL_RECEIVE", "DAMAGE_OUT"],
+      "labels": {
+        "STOCK_IN": "Stock In",
+        "STOCK_OUT": "Stock Out",
+        "ADJUSTMENT": "Adjustment",
+        "REVERSAL": "Reversal",
+        "RETURN_IN": "Return In",
+        "REFILL_SEND": "Refill Send",
+        "REFILL_RECEIVE": "Refill Receive",
+        "DAMAGE_OUT": "Damage Out"
+      }
+    },
+    "TransactionStatus": {
+      "values": ["DRAFT", "PENDING_SIGNATURE", "FINALIZED", "VOIDED"],
+      "colors": {
+        "DRAFT": "#F9A825",
+        "PENDING_SIGNATURE": "#E65100",
+        "FINALIZED": "#2E7D32",
+        "VOIDED": "#C62828"
+      },
+      "labels": {
+        "DRAFT": "Draft",
+        "PENDING_SIGNATURE": "Pending Signature",
+        "FINALIZED": "Finalized",
+        "VOIDED": "Voided"
+      }
+    },
+    "SyncStatus": {
+      "values": ["PENDING", "IN_PROGRESS", "SYNCED", "FAILED"],
+      "colors": {
+        "PENDING": "#E65100",
+        "IN_PROGRESS": "#1565C0",
+        "SYNCED": "#2E7D32",
+        "FAILED": "#C62828"
+      }
+    },
+    "DeviceStatus": {
+      "values": ["ACTIVE", "REVOKED", "LOST"]
+    }
+  },
+
+  "entities": {
+    "users": {
+      "tableName": "users",
+      "mutable": true,
+      "deleteRule": "soft",
+      "fields": {
+        "id": { "type": "String", "pk": true },
+        "server_id": { "type": "String", "nullable": true },
+        "username": { "type": "String", "unique": true },
+        "display_name": { "type": "String" },
+        "password_hash": { "type": "String" },
+        "pin_hash": { "type": "String", "nullable": true },
+        "role": { "type": "UserRole" },
+        "is_active": { "type": "Boolean", "default": true },
+        "created_at": { "type": "String" },
+        "updated_at": { "type": "String" },
+        "sync_status": { "type": "SyncStatus", "default": "PENDING" }
+      }
+    },
+    "devices": {
+      "tableName": "devices",
+      "mutable": true,
+      "deleteRule": "soft",
+      "fields": {
+        "id": { "type": "String", "pk": true },
+        "device_name": { "type": "String" },
+        "android_id": { "type": "String", "unique": true },
+        "os_version": { "type": "String" },
+        "app_version": { "type": "String" },
+        "status": { "type": "DeviceStatus", "default": "ACTIVE" },
+        "registered_by": { "type": "String", "fk": "users.id" },
+        "last_seen_at": { "type": "String" },
+        "last_sync_at": { "type": "String", "nullable": true },
+        "is_active": { "type": "Boolean", "default": true },
+        "created_at": { "type": "String" },
+        "updated_at": { "type": "String" },
+        "sync_status": { "type": "SyncStatus", "default": "PENDING" }
+      }
+    },
+    "tank_types": {
+      "tableName": "tank_types",
+      "mutable": true,
+      "deleteRule": "soft",
+      "fields": {
+        "id": { "type": "String", "pk": true },
+        "server_id": { "type": "String", "nullable": true },
+        "name": { "type": "String", "unique": true },
+        "weight_kg": { "type": "Double" },
+        "brand": { "type": "String", "nullable": true },
+        "description": { "type": "String", "nullable": true },
+        "is_active": { "type": "Boolean", "default": true },
+        "created_at": { "type": "String" },
+        "updated_at": { "type": "String" },
+        "sync_status": { "type": "SyncStatus", "default": "PENDING" }
+      }
+    },
+    "customers": {
+      "tableName": "customers",
+      "mutable": true,
+      "deleteRule": "soft",
+      "fields": {
+        "id": { "type": "String", "pk": true },
+        "server_id": { "type": "String", "nullable": true },
+        "name": { "type": "String" },
+        "contact_number": { "type": "String", "nullable": true },
+        "address": { "type": "String", "nullable": true },
+        "is_active": { "type": "Boolean", "default": true },
+        "created_at": { "type": "String" },
+        "updated_at": { "type": "String" },
+        "sync_status": { "type": "SyncStatus", "default": "PENDING" }
+      }
+    },
+    "trucks": {
+      "tableName": "trucks",
+      "mutable": true,
+      "deleteRule": "soft",
+      "fields": {
+        "id": { "type": "String", "pk": true },
+        "server_id": { "type": "String", "nullable": true },
+        "customer_id": { "type": "String", "fk": "customers.id" },
+        "plate_number": { "type": "String" },
+        "description": { "type": "String", "nullable": true },
+        "assigned_driver": { "type": "String", "nullable": true, "fk": "users.id" },
+        "is_active": { "type": "Boolean", "default": true },
+        "created_at": { "type": "String" },
+        "updated_at": { "type": "String" },
+        "sync_status": { "type": "SyncStatus", "default": "PENDING" }
+      }
+    },
+    "inventory_stock": {
+      "tableName": "inventory_stock",
+      "mutable": true,
+      "deleteRule": "none",
+      "indices": [
+        { "columns": ["tank_type_id", "tank_status"], "unique": true }
+      ],
+      "fields": {
+        "id": { "type": "String", "pk": true },
+        "tank_type_id": { "type": "String", "fk": "tank_types.id" },
+        "tank_status": { "type": "TankStatus" },
+        "quantity": { "type": "Int", "check": ">= 0" },
+        "last_movement_id": { "type": "String", "nullable": true },
+        "updated_at": { "type": "String" },
+        "sync_status": { "type": "SyncStatus", "default": "PENDING" }
+      }
+    },
+    "inventory_movements": {
+      "tableName": "inventory_movements",
+      "mutable": false,
+      "deleteRule": "immutable",
+      "indices": [
+        { "columns": ["reference_type", "reference_id"] },
+        { "columns": ["created_at"] }
+      ],
+      "fields": {
+        "id": { "type": "String", "pk": true },
+        "server_id": { "type": "String", "nullable": true },
+        "tank_type_id": { "type": "String", "fk": "tank_types.id" },
+        "movement_type": { "type": "MovementType" },
+        "tank_status_from": { "type": "TankStatus", "nullable": true },
+        "tank_status_to": { "type": "TankStatus" },
+        "quantity": { "type": "Int", "check": "> 0" },
+        "reference_type": { "type": "String", "nullable": true },
+        "reference_id": { "type": "String", "nullable": true },
+        "notes": { "type": "String", "nullable": true },
+        "performed_by": { "type": "String", "fk": "users.id" },
+        "device_id": { "type": "String", "fk": "devices.id" },
+        "created_at": { "type": "String" },
+        "sync_status": { "type": "SyncStatus", "default": "PENDING" }
+      }
+    },
+    "outgoing_transactions": {
+      "tableName": "outgoing_transactions",
+      "mutable": "status_only",
+      "deleteRule": "none",
+      "indices": [
+        { "columns": ["status"] },
+        { "columns": ["created_at"] }
+      ],
+      "fields": {
+        "id": { "type": "String", "pk": true },
+        "server_id": { "type": "String", "nullable": true },
+        "receipt_number": { "type": "String", "unique": true },
+        "customer_id": { "type": "String", "fk": "customers.id" },
+        "truck_id": { "type": "String", "nullable": true, "fk": "trucks.id" },
+        "status": { "type": "TransactionStatus", "default": "DRAFT" },
+        "notes": { "type": "String", "nullable": true },
+        "total_items": { "type": "Int", "default": 0 },
+        "created_by": { "type": "String", "fk": "users.id" },
+        "finalized_at": { "type": "String", "nullable": true },
+        "device_id": { "type": "String", "fk": "devices.id" },
+        "created_at": { "type": "String" },
+        "updated_at": { "type": "String" },
+        "sync_status": { "type": "SyncStatus", "default": "PENDING" }
+      }
+    },
+    "outgoing_transaction_items": {
+      "tableName": "outgoing_transaction_items",
+      "mutable": "while_draft",
+      "deleteRule": "cascade_if_draft",
+      "indices": [
+        { "columns": ["transaction_id", "tank_type_id", "tank_status"], "unique": true }
+      ],
+      "fields": {
+        "id": { "type": "String", "pk": true },
+        "transaction_id": { "type": "String", "fk": "outgoing_transactions.id", "fkOnDelete": "CASCADE" },
+        "tank_type_id": { "type": "String", "fk": "tank_types.id" },
+        "tank_status": { "type": "TankStatus" },
+        "quantity": { "type": "Int", "check": "> 0" },
+        "notes": { "type": "String", "nullable": true },
+        "created_at": { "type": "String" }
+      }
+    },
+    "signature_records": {
+      "tableName": "signature_records",
+      "mutable": false,
+      "deleteRule": "immutable",
+      "fields": {
+        "id": { "type": "String", "pk": true },
+        "server_id": { "type": "String", "nullable": true },
+        "transaction_id": { "type": "String", "fk": "outgoing_transactions.id", "unique": true },
+        "signer_name": { "type": "String" },
+        "signer_role": { "type": "String" },
+        "signature_data": { "type": "ByteArray" },
+        "waiver_text": { "type": "String" },
+        "signed_at": { "type": "String" },
+        "device_id": { "type": "String", "fk": "devices.id" },
+        "sync_status": { "type": "SyncStatus", "default": "PENDING" }
+      }
+    },
+    "receipt_logs": {
+      "tableName": "receipt_logs",
+      "mutable": false,
+      "deleteRule": "immutable",
+      "indices": [
+        { "columns": ["finalized_at"] }
+      ],
+      "fields": {
+        "id": { "type": "String", "pk": true },
+        "server_id": { "type": "String", "nullable": true },
+        "receipt_number": { "type": "String", "unique": true },
+        "transaction_id": { "type": "String", "fk": "outgoing_transactions.id", "unique": true },
+        "customer_name": { "type": "String" },
+        "truck_plate": { "type": "String", "nullable": true },
+        "items_snapshot": { "type": "String" },
+        "total_items": { "type": "Int" },
+        "notes": { "type": "String", "nullable": true },
+        "signature_id": { "type": "String", "fk": "signature_records.id" },
+        "created_by": { "type": "String", "fk": "users.id" },
+        "created_by_name": { "type": "String" },
+        "device_id": { "type": "String", "fk": "devices.id" },
+        "finalized_at": { "type": "String" },
+        "sync_status": { "type": "SyncStatus", "default": "PENDING" }
+      }
+    },
+    "audit_logs": {
+      "tableName": "audit_logs",
+      "mutable": false,
+      "deleteRule": "immutable",
+      "indices": [
+        { "columns": ["entity_type", "entity_id"] },
+        { "columns": ["created_at"] }
+      ],
+      "fields": {
+        "id": { "type": "String", "pk": true },
+        "server_id": { "type": "String", "nullable": true },
+        "user_id": { "type": "String", "fk": "users.id" },
+        "action": { "type": "String" },
+        "entity_type": { "type": "String" },
+        "entity_id": { "type": "String" },
+        "details": { "type": "String", "nullable": true },
+        "device_id": { "type": "String", "fk": "devices.id" },
+        "created_at": { "type": "String" },
+        "sync_status": { "type": "SyncStatus", "default": "PENDING" }
+      }
+    },
+    "sync_queue": {
+      "tableName": "sync_queue",
+      "mutable": true,
+      "deleteRule": "delete_after_synced",
+      "fields": {
+        "id": { "type": "String", "pk": true },
+        "entity_type": { "type": "String" },
+        "entity_id": { "type": "String" },
+        "operation": { "type": "String" },
+        "payload": { "type": "String" },
+        "retry_count": { "type": "Int", "default": 0 },
+        "last_error": { "type": "String", "nullable": true },
+        "status": { "type": "SyncStatus", "default": "PENDING" },
+        "created_at": { "type": "String" },
+        "attempted_at": { "type": "String", "nullable": true }
+      }
+    }
+  },
+
+  "seedData": {
+    "tankTypes": [
+      { "id": "tt-11kg-petron", "name": "11kg Petron LPG", "weight_kg": 11.0, "brand": "Petron Gasul", "description": "Standard household tank" },
+      { "id": "tt-22kg-petron", "name": "22kg Petron LPG", "weight_kg": 22.0, "brand": "Petron Gasul", "description": "Commercial / restaurant use" },
+      { "id": "tt-50kg-petron", "name": "50kg Petron LPG", "weight_kg": 50.0, "brand": "Petron Gasul", "description": "Industrial tank" },
+      { "id": "tt-11kg-solane", "name": "11kg Solane LPG", "weight_kg": 11.0, "brand": "Solane", "description": "Standard household tank" }
+    ],
+    "customers": [
+      { "id": "c-001", "name": "Mang Tomas Delivery Services", "contact_number": "09171234567", "address": "123 Rizal St., Brgy. San Jose, Quezon City" },
+      { "id": "c-002", "name": "JR Gas Express", "contact_number": "09189876543", "address": "456 Mabini Ave., Caloocan City" },
+      { "id": "c-003", "name": "Ate Nena Sari-sari & LPG", "contact_number": "09201112233", "address": "789 Bonifacio Rd., Marikina City" }
+    ],
+    "trucks": [
+      { "id": "trk-001", "customer_id": "c-001", "plate_number": "ABC-1234", "description": "White Isuzu Elf" },
+      { "id": "trk-002", "customer_id": "c-001", "plate_number": "DEF-5678", "description": "Blue Mitsubishi Canter" },
+      { "id": "trk-003", "customer_id": "c-002", "plate_number": "XYZ-9012", "description": "Red Toyota Dyna" }
+    ],
+    "users": [
+      { "id": "u-001", "username": "owner_boss", "display_name": "Ricardo Lim", "role": "OWNER" },
+      { "id": "u-002", "username": "manager_juan", "display_name": "Juan Dela Cruz", "role": "STORE_MANAGER" },
+      { "id": "u-003", "username": "staff_maria", "display_name": "Maria Santos", "role": "STAFF" },
+      { "id": "u-004", "username": "driver_pedro", "display_name": "Pedro Reyes", "role": "DRIVER" }
+    ],
+    "initialStock": [
+      { "tank_type_id": "tt-11kg-petron", "FILLED": 120, "EMPTY": 45, "FOR_REFILL": 30, "DAMAGED": 3 },
+      { "tank_type_id": "tt-22kg-petron", "FILLED": 60, "EMPTY": 20, "FOR_REFILL": 15, "DAMAGED": 1 },
+      { "tank_type_id": "tt-50kg-petron", "FILLED": 18, "EMPTY": 7, "FOR_REFILL": 5, "DAMAGED": 0 },
+      { "tank_type_id": "tt-11kg-solane", "FILLED": 35, "EMPTY": 12, "FOR_REFILL": 8, "DAMAGED": 0 }
+    ]
+  },
+
+  "navigation": {
+    "bottomTabs": [
+      { "id": "dashboard", "label": "Dashboard", "icon": "grid" },
+      { "id": "inventory", "label": "Inventory", "icon": "package" },
+      { "id": "outgoing", "label": "Outgoing", "icon": "truck" },
+      { "id": "receipts", "label": "Receipts", "icon": "file-text" },
+      { "id": "more", "label": "More", "icon": "menu" }
+    ],
+    "outgoingFlow": {
+      "steps": [
+        { "id": "select-customer", "label": "Customer & Truck", "number": 1 },
+        { "id": "add-items", "label": "Add Items", "number": 2 },
+        { "id": "notes", "label": "Notes", "number": 3 },
+        { "id": "review", "label": "Review", "number": 4 },
+        { "id": "sign-waiver", "label": "Sign Waiver", "number": 5 },
+        { "id": "confirm", "label": "Confirm", "number": 6 }
+      ]
+    }
+  },
+
+  "waiverTemplate": "I, the undersigned, certify that the items listed in receipt {receipt_number} ({total_items} tank(s)) have been physically counted and loaded onto the designated truck. I accept responsibility for the accuracy of this record and acknowledge that this receipt cannot be modified after submission."
+}

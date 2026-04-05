@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LPG Inventory — Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   LPG INVENTORY — DESIGN SYSTEM v1.1
+   Font: DM Sans (all weights) + JetBrains Mono (numbers)
+   Icons: Inline Lucide SVGs
+   ============================================================ */
+
+:root {
+  /* ── Color: Primary (Forest Green) ── */
+  --primary:            #1B5E20;
+  --primary-light:      #2E7D32;
+  --primary-dark:       #0A3D0A;
+  --primary-container:  #C8E6C9;
+  --on-primary:         #FFFFFF;
+  --on-primary-container: #0A3D0A;
+
+  /* ── Color: Accent (Warm Orange) ── */
+  --accent:             #E65100;
+  --accent-light:       #FF6D00;
+  --accent-dark:        #BF360C;
+  --accent-container:   #FFE0B2;
+  --on-accent:          #FFFFFF;
+  --on-accent-container:#3E2723;
+
+  /* ── Color: Surface & Background ── */
+  --background:         #F1F8E9;
+  --surface:            #FFFAF0;
+  --surface-dim:        #F5F0E8;
+  --surface-variant:    #E8F5E9;
+  --on-background:      #1B1B1B;
+  --on-surface:         #1B1B1B;
+  --on-surface-variant: #546E52;
+  --outline:            #C5D9C3;
+  --outline-variant:    #DDE8DC;
+  --scrim:              rgba(27, 27, 27, 0.5);
+
+  /* ── Color: Error ── */
+  --error:              #C62828;
+  --error-container:    #FFEBEE;
+  --on-error:           #FFFFFF;
+  --on-error-container: #3D0A0A;
+
+  /* ── Color: Tank Statuses ── */
+  --status-filled:              #2E7D32;
+  --status-filled-container:    #E8F5E9;
+  --status-empty:               #E65100;
+  --status-empty-container:     #FFF3E0;
+  --status-refill:              #1565C0;
+  --status-refill-container:    #E3F2FD;
+  --status-damaged:             #C62828;
+  --status-damaged-container:   #FFEBEE;
+  --status-return:              #616161;
+  --status-return-container:    #F5F5F5;
+
+  /* ── Color: Transaction Statuses ── */
+  --status-draft:               #F57F17;
+  --status-draft-container:     #FFF8E1;
+  --status-pending-sig:         #E65100;
+  --status-pending-sig-container:#FFF3E0;
+  --status-finalized:           #2E7D32;
+  --status-finalized-container: #E8F5E9;
+  --status-voided:              #C62828;
+  --status-voided-container:    #FFEBEE;
+
+  /* ── Color: Sync Statuses ── */
+  --sync-pending:       #E65100;
+  --sync-pending-bg:    #FFF3E0;
+  --sync-progress:      #1565C0;
+  --sync-progress-bg:   #E3F2FD;
+  --sync-synced:        #2E7D32;
+  --sync-synced-bg:     #E8F5E9;
+  --sync-failed:        #C62828;
+  --sync-failed-bg:     #FFEBEE;
+
+  /* ── Typography — DM Sans unified ── */
+  --font-sans:  'DM Sans', -apple-system, 'Segoe UI', sans-serif;
+  --font-mono:  'JetBrains Mono', 'Courier New', monospace;
+
+  /* ── Spacing (4dp base) ── */
+  --space-xxs: 2px;  --space-xs: 4px;  --space-sm: 8px;
+  --space-md: 12px;  --space-lg: 16px; --space-xl: 24px;
+  --space-xxl: 32px; --space-3xl: 48px;
+
+  /* ── Shape ── */
+  --radius-xs: 4px;   --radius-sm: 8px;   --radius-md: 12px;
+  --radius-lg: 16px;  --radius-xl: 24px;  --radius-pill: 999px;
+  --radius-full: 50%;
+
+  /* ── Elevation (warm-tinted shadows) ── */
+  --shadow-xs:  0 1px 3px rgba(27,94,32,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-sm:  0 2px 8px rgba(27,94,32,0.10), 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md:  0 4px 16px rgba(27,94,32,0.12), 0 2px 6px rgba(0,0,0,0.06);
+  --shadow-lg:  0 8px 32px rgba(27,94,32,0.14), 0 4px 12px rgba(0,0,0,0.06);
+
+  /* ── Motion ── */
+  --duration-instant: 100ms; --duration-fast: 150ms;
+  --duration-standard: 250ms; --duration-emphasis: 350ms;
+  --easing-standard: cubic-bezier(0.4,0,0.2,1);
+  --easing-enter: cubic-bezier(0,0,0.2,1);
+  --easing-exit: cubic-bezier(0.4,0,1,1);
+
+  /* ── Size ── */
+  --touch-target: 48px; --icon-sm: 16px; --icon-md: 20px; --icon-lg: 24px;
+}
+
+/* === RESET === */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { font-size:16px; -webkit-font-smoothing:antialiased; scroll-behavior:smooth; }
+body { font-family:var(--font-sans); background:var(--background); color:var(--on-background); line-height:1.5; }
+
+/* Lucide icon base */
+.icon { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+.icon svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.icon-sm svg { width:16px; height:16px; }
+.icon-lg svg { width:24px; height:24px; }
+
+/* === LAYOUT === */
+.ds { max-width:1200px; margin:0 auto; padding:var(--space-xl) var(--space-lg); }
+
+.ds-header { text-align:center; padding:var(--space-3xl) var(--space-lg); margin-bottom:var(--space-xxl); }
+.ds-header h1 { font-size:44px; font-weight:800; color:var(--primary); letter-spacing:-1px; margin-bottom:var(--space-sm); }
+.ds-header p { font-size:17px; color:var(--on-surface-variant); max-width:560px; margin:0 auto; font-weight:400; }
+
+.ds-section { margin-bottom:var(--space-3xl); }
+.ds-section-title { font-size:28px; font-weight:700; color:var(--primary); letter-spacing:-0.5px; margin-bottom:var(--space-xs); }
+.ds-section-sub { font-size:13px; color:var(--on-surface-variant); margin-bottom:var(--space-xl); text-transform:uppercase; letter-spacing:1.2px; font-weight:600; }
+
+.ds-sub { margin-bottom:var(--space-xxl); }
+.ds-sub h3 { font-weight:600; font-size:16px; color:var(--on-surface); margin-bottom:var(--space-lg); }
+
+/* === COLOR SWATCHES === */
+.swatch-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:var(--space-md); }
+.swatch { border-radius:var(--radius-lg); overflow:hidden; box-shadow:var(--shadow-xs); background:var(--surface); }
+.swatch-color { height:72px; display:flex; align-items:flex-end; padding:var(--space-sm) var(--space-md); }
+.swatch-color span { font-family:var(--font-mono); font-size:11px; font-weight:500; padding:2px 8px; border-radius:var(--radius-xs); background:rgba(255,255,255,0.85); color:#1B1B1B; }
+.swatch-info { padding:var(--space-md); }
+.swatch-name { font-weight:600; font-size:13px; color:var(--on-surface); }
+.swatch-role { font-size:12px; color:var(--on-surface-variant); }
+
+/* Status grid */
+.status-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:var(--space-md); }
+.status-demo { background:var(--surface); border-radius:var(--radius-lg); padding:var(--space-lg); box-shadow:var(--shadow-xs); display:flex; align-items:center; gap:var(--space-md); }
+.status-demo .meta { font-size:12px; color:var(--on-surface-variant); font-family:var(--font-mono); }
+
+/* === BADGES === */
+.badge { display:inline-flex; align-items:center; gap:5px; padding:4px 12px; border-radius:var(--radius-pill); font-size:12px; font-weight:600; letter-spacing:0.2px; white-space:nowrap; }
+.badge .icon svg { width:12px; height:12px; }
+.badge-filled { background:var(--status-filled-container); color:var(--status-filled); }
+.badge-empty { background:var(--status-empty-container); color:var(--status-empty); }
+.badge-refill { background:var(--status-refill-container); color:var(--status-refill); }
+.badge-damaged { background:var(--status-damaged-container); color:var(--status-damaged); }
+.badge-return { background:var(--status-return-container); color:var(--status-return); }
+.badge-draft { background:var(--status-draft-container); color:var(--status-draft); }
+.badge-pending-sig { background:var(--status-pending-sig-container); color:var(--status-pending-sig); }
+.badge-finalized { background:var(--status-finalized-container); color:var(--status-finalized); }
+.badge-voided { background:var(--status-voided-container); color:var(--status-voided); text-decoration:line-through; }
+.badge-synced { background:var(--sync-synced-bg); color:var(--sync-synced); }
+.badge-sync-pending { background:var(--sync-pending-bg); color:var(--sync-pending); }
+.badge-sync-fail { background:var(--sync-failed-bg); color:var(--sync-failed); }
+
+/* === TYPOGRAPHY SAMPLES === */
+.type-sample { background:var(--surface); border-radius:var(--radius-lg); padding:var(--space-xl); margin-bottom:var(--space-md); box-shadow:var(--shadow-xs); }
+.type-sample .label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px; color:var(--primary-light); margin-bottom:var(--space-xs); }
+.type-sample .spec { font-size:12px; color:var(--on-surface-variant); font-family:var(--font-mono); margin-top:var(--space-xs); }
+
+/* DM Sans hierarchy */
+.t-display-lg  { font-size:48px; font-weight:800; letter-spacing:-1.5px; line-height:1.1; color:var(--primary); }
+.t-display-md  { font-size:36px; font-weight:700; letter-spacing:-1px; line-height:1.15; color:var(--primary); }
+.t-display-sm  { font-size:28px; font-weight:700; letter-spacing:-0.5px; line-height:1.2; color:var(--primary); }
+.t-headline-lg { font-size:24px; font-weight:700; letter-spacing:-0.3px; line-height:1.25; }
+.t-headline-md { font-size:20px; font-weight:600; line-height:1.3; }
+.t-headline-sm { font-size:18px; font-weight:600; line-height:1.35; }
+.t-title-lg    { font-size:16px; font-weight:600; line-height:1.4; }
+.t-title-md    { font-size:15px; font-weight:600; line-height:1.45; }
+.t-title-sm    { font-size:13px; font-weight:600; line-height:1.4; text-transform:uppercase; letter-spacing:0.8px; color:var(--on-surface-variant); }
+.t-body-lg     { font-size:16px; font-weight:400; line-height:1.5; }
+.t-body-md     { font-size:14px; font-weight:400; line-height:1.5; }
+.t-body-sm     { font-size:12px; font-weight:400; line-height:1.4; color:var(--on-surface-variant); }
+.t-label-lg    { font-size:14px; font-weight:600; line-height:1.4; }
+.t-label-md    { font-size:12px; font-weight:600; line-height:1.35; }
+.t-label-sm    { font-size:11px; font-weight:600; line-height:1.4; }
+.t-mono-lg     { font-family:var(--font-mono); font-size:28px; font-weight:700; font-feature-settings:"tnum"; line-height:1.2; }
+.t-mono-md     { font-family:var(--font-mono); font-size:22px; font-weight:700; font-feature-settings:"tnum"; line-height:1.25; }
+.t-mono-sm     { font-family:var(--font-mono); font-size:14px; font-weight:500; font-feature-settings:"tnum"; }
+
+/* === SPACING === */
+.spacing-scale { display:flex; align-items:flex-end; gap:var(--space-lg); flex-wrap:wrap; padding:var(--space-xl) 0; }
+.spacing-item { display:flex; flex-direction:column; align-items:center; gap:var(--space-sm); }
+.spacing-block { background:var(--primary-container); border:2px solid var(--primary-light); border-radius:var(--radius-xs); }
+.spacing-label { font-family:var(--font-mono); font-size:11px; color:var(--on-surface-variant); text-align:center; }
+
+/* === SHAPE === */
+.shape-grid { display:flex; gap:var(--space-xl); flex-wrap:wrap; align-items:center; }
+.shape-demo { display:flex; flex-direction:column; align-items:center; gap:var(--space-sm); }
+.shape-box { width:80px; height:80px; background:var(--primary-container); border:2px solid var(--primary-light); display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:11px; color:var(--primary); }
+.shape-lbl { font-size:12px; color:var(--on-surface-variant); font-weight:600; }
+
+/* === ELEVATION === */
+.elevation-grid { display:flex; gap:var(--space-xl); flex-wrap:wrap; }
+.elevation-demo { width:120px; height:120px; background:var(--surface); border-radius:var(--radius-lg); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--space-xs); }
+.elevation-demo .level { font-family:var(--font-mono); font-size:13px; font-weight:700; color:var(--primary); }
+.elevation-demo .name { font-size:11px; color:var(--on-surface-variant); }
+
+/* === BUTTONS === */
+.btn-row { display:flex; gap:var(--space-md); flex-wrap:wrap; align-items:center; margin-bottom:var(--space-lg); }
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:var(--space-sm); padding:12px 24px; border:none; border-radius:var(--radius-pill); font-family:var(--font-sans); font-size:14px; font-weight:600; cursor:pointer; transition:all var(--duration-fast) var(--easing-standard); min-height:var(--touch-target); text-decoration:none; outline:none; }
+.btn:active { transform:scale(0.97); }
+.btn:focus-visible { outline:3px solid var(--primary-light); outline-offset:2px; }
+.btn-primary { background:var(--primary); color:var(--on-primary); }
+.btn-primary:hover { background:var(--primary-light); }
+.btn-accent { background:var(--accent); color:var(--on-accent); }
+.btn-accent:hover { background:var(--accent-light); }
+.btn-tonal { background:var(--primary-container); color:var(--primary); }
+.btn-tonal:hover { background:#B9D8BA; }
+.btn-outlined { background:transparent; color:var(--primary); border:2px solid var(--outline); }
+.btn-outlined:hover { background:var(--surface-variant); border-color:var(--primary-light); }
+.btn-text { background:transparent; color:var(--primary); padding:12px 16px; }
+.btn-text:hover { background:rgba(27,94,32,0.06); }
+.btn-danger { background:var(--error); color:var(--on-error); }
+.btn-danger:hover { background:#D32F2F; }
+.btn-icon { width:44px; height:44px; padding:0; border-radius:var(--radius-full); background:var(--surface-variant); color:var(--primary); border:none; }
+.btn-icon:hover { background:var(--primary-container); }
+.btn:disabled { opacity:0.38; cursor:not-allowed; transform:none; }
+.btn-lg { width:100%; padding:14px 28px; font-size:15px; }
+.btn .arrow { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:var(--radius-full); background:rgba(255,255,255,0.2); }
+
+/* === CARDS === */
+.card { background:var(--surface); border-radius:var(--radius-lg); padding:var(--space-lg); box-shadow:var(--shadow-sm); transition:transform var(--duration-fast) var(--easing-standard), box-shadow var(--duration-fast) var(--easing-standard); }
+.card-click { cursor:pointer; }
+.card-click:hover { transform:translateY(-2px); box-shadow:var(--shadow-md); }
+.card-click:active { transform:translateY(0); }
+.card-outlined { background:var(--surface); border:1.5px solid var(--outline); box-shadow:none; }
+
+/* === BUCKETS === */
+.bucket-row { display:flex; gap:var(--space-sm); flex-wrap:wrap; }
+.bucket { flex:1; min-width:68px; text-align:center; padding:var(--space-md) var(--space-sm); border-radius:var(--radius-md); background:var(--surface-variant); }
+.bucket .count { font-family:var(--font-mono); font-size:24px; font-weight:700; line-height:1.2; font-feature-settings:"tnum"; }
+.bucket .blbl { font-size:11px; font-weight:600; color:var(--on-surface-variant); margin-top:2px; }
+
+/* === FORMS === */
+.form-group { margin-bottom:var(--space-lg); }
+.form-label { display:block; font-size:13px; font-weight:600; color:var(--on-surface-variant); margin-bottom:var(--space-xs); }
+.form-label .req { color:var(--error); }
+.form-input { width:100%; padding:12px var(--space-lg); border:2px solid var(--outline); border-radius:var(--radius-md); font-family:var(--font-sans); font-size:15px; color:var(--on-surface); background:var(--surface); outline:none; transition:border-color var(--duration-fast) var(--easing-standard), box-shadow var(--duration-fast) var(--easing-standard); }
+.form-input:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(46,125,50,0.15); }
+.form-input::placeholder { color:var(--on-surface-variant); opacity:0.6; }
+.form-input-err { border-color:var(--error); }
+.form-input-err:focus { box-shadow:0 0 0 3px rgba(198,40,40,0.15); }
+.form-hint { font-size:12px; color:var(--on-surface-variant); margin-top:var(--space-xs); }
+.form-err { font-size:12px; color:var(--error); margin-top:var(--space-xs); font-weight:600; display:flex; align-items:center; gap:4px; }
+
+/* === NAVIGATION === */
+.top-bar { display:flex; align-items:center; gap:var(--space-md); background:var(--primary); color:var(--on-primary); padding:14px var(--space-lg); border-radius:var(--radius-lg); max-width:430px; min-height:56px; }
+.top-bar .title { flex:1; font-size:18px; font-weight:600; }
+.top-bar .icon { opacity:0.9; cursor:pointer; }
+.top-bar-surface { background:var(--surface); color:var(--on-surface); box-shadow:var(--shadow-xs); }
+.top-bar-surface .title { color:var(--primary); }
+.top-bar-surface .icon { color:var(--primary); opacity:1; }
+
+.bottom-nav { display:flex; background:var(--surface); border-radius:var(--radius-lg); box-shadow:var(--shadow-md); overflow:hidden; max-width:430px; }
+.nav-tab { flex:1; display:flex; flex-direction:column; align-items:center; padding:10px 4px 8px; cursor:pointer; gap:3px; color:var(--on-surface-variant); position:relative; text-decoration:none; border:none; background:none; font-family:var(--font-sans); transition:color var(--duration-fast); }
+.nav-tab.active { color:var(--primary); }
+.nav-tab.active .nav-pill { position:absolute; top:6px; width:56px; height:28px; border-radius:var(--radius-pill); background:var(--primary-container); z-index:0; }
+.nav-tab .nav-icon { position:relative; z-index:1; height:28px; display:flex; align-items:center; }
+.nav-tab .nav-label { font-size:11px; font-weight:600; position:relative; z-index:1; }
+
+/* Step indicator */
+.step-row { display:flex; align-items:center; max-width:430px; padding:var(--space-lg) 0; }
+.step { display:flex; flex-direction:column; align-items:center; gap:var(--space-xs); flex:1; position:relative; }
+.step-circle { width:30px; height:30px; border-radius:var(--radius-full); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; z-index:1; }
+.step-done .step-circle { background:var(--primary); color:var(--on-primary); }
+.step-now .step-circle { background:var(--accent); color:var(--on-accent); box-shadow:0 0 0 4px var(--accent-container); }
+.step-next .step-circle { background:var(--outline-variant); color:var(--on-surface-variant); }
+.step-lbl { font-size:10px; font-weight:600; color:var(--on-surface-variant); text-align:center; }
+.step-now .step-lbl { color:var(--accent); font-weight:700; }
+.step-line { position:absolute; top:15px; left:calc(50% + 18px); right:calc(-50% + 18px); height:2px; background:var(--outline-variant); z-index:0; }
+.step-done .step-line { background:var(--primary); }
+
+/* Offline banner */
+.offline-banner { background:var(--accent-container); color:var(--on-accent-container); text-align:center; padding:var(--space-sm) var(--space-lg); font-size:13px; font-weight:600; border-radius:var(--radius-sm); max-width:430px; display:flex; align-items:center; justify-content:center; gap:var(--space-sm); }
+
+/* === RECEIPT === */
+.receipt { background:var(--surface); border:2px dashed var(--outline); border-radius:var(--radius-lg); padding:var(--space-xl); max-width:340px; font-size:14px; }
+.receipt-hdr { font-family:var(--font-mono); font-size:15px; font-weight:700; color:var(--primary); margin-bottom:var(--space-md); text-align:center; }
+.receipt-div { border:none; border-top:1px dashed var(--outline); margin:var(--space-md) 0; }
+.receipt-row { display:flex; justify-content:space-between; margin-bottom:var(--space-xs); }
+.receipt-lbl { color:var(--on-surface-variant); font-size:13px; }
+.receipt-val { font-weight:600; font-size:13px; }
+.receipt-item { font-size:13px; padding:var(--space-xs) 0; }
+.receipt-total { font-family:var(--font-mono); font-size:18px; font-weight:700; text-align:center; color:var(--primary); }
+.receipt-sig { width:100%; height:56px; background:var(--surface-variant); border-radius:var(--radius-sm); display:flex; align-items:center; justify-content:center; gap:var(--space-sm); font-style:italic; color:var(--on-surface-variant); font-size:12px; margin:var(--space-md) 0; }
+.receipt-status { text-align:center; }
+
+/* === PHONE MOCKUP === */
+.phone-gallery { display:flex; gap:var(--space-xxl); flex-wrap:wrap; justify-content:center; padding:var(--space-xl) 0; }
+.phone { width:375px; min-height:700px; background:var(--surface); border-radius:40px; border:6px solid #2A2A2A; overflow:hidden; box-shadow:var(--shadow-lg), 0 0 0 2px #1a1a1a; display:flex; flex-direction:column; }
+.phone-notch { width:140px; height:26px; background:#2A2A2A; border-radius:0 0 18px 18px; margin:0 auto; z-index:10; }
+.phone-body { flex:1; overflow-y:auto; display:flex; flex-direction:column; }
+
+.m-topbar { background:var(--primary); color:var(--on-primary); padding:10px var(--space-lg); display:flex; align-items:center; gap:var(--space-md); min-height:52px; }
+.m-topbar .title { flex:1; font-size:17px; font-weight:600; }
+.m-content { flex:1; padding:var(--space-lg); background:var(--background); }
+.m-bottomnav { display:flex; background:var(--surface); border-top:1px solid var(--outline-variant); padding:8px 0 6px; }
+
+.summary-row { display:flex; gap:var(--space-sm); margin-bottom:var(--space-lg); }
+.summary-card { flex:1; background:var(--surface); border-radius:var(--radius-lg); padding:var(--space-md); text-align:center; box-shadow:var(--shadow-xs); }
+.summary-card .num { font-family:var(--font-mono); font-size:26px; font-weight:700; line-height:1.2; font-feature-settings:"tnum"; }
+.summary-card .slbl { font-size:11px; font-weight:600; color:var(--on-surface-variant); margin-top:2px; }
+
+.quick-row { display:flex; gap:var(--space-sm); margin-bottom:var(--space-lg); }
+.quick-row .btn { flex:1; padding:10px 14px; font-size:13px; }
+
+.m-section { display:flex; align-items:center; justify-content:space-between; margin-bottom:var(--space-md); }
+.m-section h3 { font-size:16px; font-weight:600; color:var(--on-surface); }
+.m-section a { font-size:13px; font-weight:600; color:var(--primary-light); text-decoration:none; }
+
+.m-item { background:var(--surface); border-radius:var(--radius-md); padding:var(--space-md) var(--space-lg); margin-bottom:var(--space-sm); display:flex; align-items:center; gap:var(--space-md); box-shadow:var(--shadow-xs); }
+.m-item .item-icon { width:36px; height:36px; border-radius:var(--radius-full); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.m-item .item-body { flex:1; min-width:0; }
+.m-item .item-title { font-weight:600; font-size:13px; }
+.m-item .item-sub { font-size:12px; color:var(--on-surface-variant); }
+
+/* === PRINCIPLES === */
+.principles { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:var(--space-lg); }
+.principle { background:var(--surface); border-radius:var(--radius-lg); padding:var(--space-xl); box-shadow:var(--shadow-sm); border-left:4px solid var(--primary); }
+.principle .num { font-family:var(--font-mono); font-size:13px; font-weight:700; color:var(--primary-light); margin-bottom:var(--space-xs); }
+.principle h4 { font-size:18px; font-weight:700; margin-bottom:var(--space-sm); color:var(--primary); }
+.principle p { font-size:14px; color:var(--on-surface-variant); line-height:1.6; }
+
+/* === DARK PREVIEW === */
+.dark-box {
+  --background:#121212; --surface:#1E1E1E; --surface-variant:#2E3D2F;
+  --on-background:#E6E1E5; --on-surface:#E6E1E5; --on-surface-variant:#A8C5A0;
+  --outline:#3A4F39; --outline-variant:#2D3D2C;
+  --primary:#81C784; --primary-light:#A5D6A7; --primary-container:#1B5E20;
+  --on-primary:#0A3D0A; --on-primary-container:#C8E6C9;
+  --accent:#FFB74D; --accent-container:#3E2723;
+  --shadow-xs:0 1px 3px rgba(0,0,0,0.3); --shadow-sm:0 2px 8px rgba(0,0,0,0.4);
+  background:var(--background); color:var(--on-background); border-radius:var(--radius-lg); padding:var(--space-xl);
+}
+
+/* === RESPONSIVE === */
+@media (max-width:768px) {
+  .ds-header h1 { font-size:32px; }
+  .ds-section-title { font-size:24px; }
+  .swatch-grid { grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); }
+  .phone-gallery { flex-direction:column; align-items:center; }
+  .principles { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+<div class="ds">
+
+  <!-- HEADER -->
+  <header class="ds-header">
+    <h1>LPG Inventory</h1>
+    <p>Design System v1.1 — Forest green confidence, warm orange attention, cream comfort. Built for speed in the field.</p>
+  </header>
+
+  <!-- PRINCIPLES -->
+  <section class="ds-section">
+    <h2 class="ds-section-title">Design Principles</h2>
+    <p class="ds-section-sub">Decision-making tools, not platitudes</p>
+    <div class="principles">
+      <div class="principle"><div class="num">01</div><h4>Glanceable Accuracy</h4><p>A store manager carrying tanks should read stock counts from arm's length in under 2 seconds. Large monospace numbers, high contrast, status colors that carry meaning.</p></div>
+      <div class="principle"><div class="num">02</div><h4>Trust Through Warmth</h4><p>Cream surfaces and forest green build confidence without coldness. Warm-tinted backgrounds, warm shadows, green as the primary trust color.</p></div>
+      <div class="principle"><div class="num">03</div><h4>Every Color Earns Its Place</h4><p>Color is data, not decoration. Green = filled/good. Orange = needs attention. Red = error/damaged. Never use status colors decoratively.</p></div>
+      <div class="principle"><div class="num">04</div><h4>Offline Is Normal</h4><p>The app works without internet by default. No blocking loaders, persistent local state, subtle sync indicators. Never punish the user for connectivity.</p></div>
+      <div class="principle"><div class="num">05</div><h4>Irreversible = Deliberate</h4><p>Finalizing a receipt locks it permanently. Multi-step review, explicit signature, clear "you cannot undo this" messaging.</p></div>
+    </div>
+  </section>
+
+  <!-- COLORS -->
+  <section class="ds-section">
+    <h2 class="ds-section-title">Color System</h2>
+    <p class="ds-section-sub">Semantic roles, not arbitrary hex values</p>
+
+    <div class="ds-sub">
+      <h3>Core Palette</h3>
+      <div class="swatch-grid">
+        <div class="swatch"><div class="swatch-color" style="background:#1B5E20"><span>#1B5E20</span></div><div class="swatch-info"><div class="swatch-name">Primary</div><div class="swatch-role">Brand, app bars, FABs</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#2E7D32"><span>#2E7D32</span></div><div class="swatch-info"><div class="swatch-name">Primary Light</div><div class="swatch-role">Interactive emphasis</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#C8E6C9"><span>#C8E6C9</span></div><div class="swatch-info"><div class="swatch-name">Primary Container</div><div class="swatch-role">Tonal buttons, selections</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#E65100"><span>#E65100</span></div><div class="swatch-info"><div class="swatch-name">Accent</div><div class="swatch-role">Attention, active step</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#FF6D00"><span>#FF6D00</span></div><div class="swatch-info"><div class="swatch-name">Accent Light</div><div class="swatch-role">Hover, lighter accent</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#FFE0B2"><span>#FFE0B2</span></div><div class="swatch-info"><div class="swatch-name">Accent Container</div><div class="swatch-role">Offline banner, warnings</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#FFFAF0"><span>#FFFAF0</span></div><div class="swatch-info"><div class="swatch-name">Surface</div><div class="swatch-role">Cards, sheets, dialogs</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#F1F8E9"><span>#F1F8E9</span></div><div class="swatch-info"><div class="swatch-name">Background</div><div class="swatch-role">Page background</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#E8F5E9"><span>#E8F5E9</span></div><div class="swatch-info"><div class="swatch-name">Surface Variant</div><div class="swatch-role">Buckets, subtle cards</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#1B1B1B"><span>#1B1B1B</span></div><div class="swatch-info"><div class="swatch-name">On Surface</div><div class="swatch-role">Primary text</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#546E52"><span>#546E52</span></div><div class="swatch-info"><div class="swatch-name">On Surface Variant</div><div class="swatch-role">Secondary text, hints</div></div></div>
+        <div class="swatch"><div class="swatch-color" style="background:#C62828"><span>#C62828</span></div><div class="swatch-info"><div class="swatch-name">Error</div><div class="swatch-role">Errors, destructive</div></div></div>
+      </div>
+    </div>
+
+    <div class="ds-sub">
+      <h3>Tank Status</h3>
+      <div class="status-grid">
+        <div class="status-demo"><span class="badge badge-filled"><span class="icon icon-sm"><svg><circle cx="8" cy="8" r="4" fill="currentColor" stroke="none"/></svg></span>Filled</span><div class="meta">#2E7D32</div></div>
+        <div class="status-demo"><span class="badge badge-empty"><span class="icon icon-sm"><svg><circle cx="8" cy="8" r="4" fill="currentColor" stroke="none"/></svg></span>Empty</span><div class="meta">#E65100</div></div>
+        <div class="status-demo"><span class="badge badge-refill"><span class="icon icon-sm"><svg><circle cx="8" cy="8" r="4" fill="currentColor" stroke="none"/></svg></span>For Refill</span><div class="meta">#1565C0</div></div>
+        <div class="status-demo"><span class="badge badge-damaged"><span class="icon icon-sm"><svg><circle cx="8" cy="8" r="4" fill="currentColor" stroke="none"/></svg></span>Damaged</span><div class="meta">#C62828</div></div>
+        <div class="status-demo"><span class="badge badge-return"><span class="icon icon-sm"><svg><circle cx="8" cy="8" r="4" fill="currentColor" stroke="none"/></svg></span>For Return</span><div class="meta">#616161</div></div>
+      </div>
+    </div>
+
+    <div class="ds-sub">
+      <h3>Transaction Status</h3>
+      <div class="status-grid">
+        <div class="status-demo"><span class="badge badge-draft"><span class="icon icon-sm"><svg><circle cx="8" cy="8" r="4" fill="currentColor" stroke="none"/></svg></span>Draft</span><div class="meta">#F57F17</div></div>
+        <div class="status-demo"><span class="badge badge-pending-sig"><span class="icon icon-sm"><svg><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M14.24 14.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M14.24 9.76l2.83-2.83" stroke-width="2"/></svg></span>Pending Signature</span><div class="meta">#E65100</div></div>
+        <div class="status-demo"><span class="badge badge-finalized"><span class="icon icon-sm"><svg><polyline points="4 8 8 12 16 4"/></svg></span>Finalized</span><div class="meta">#2E7D32</div></div>
+        <div class="status-demo"><span class="badge badge-voided"><span class="icon icon-sm"><svg><line x1="4" y1="4" x2="12" y2="12"/><line x1="12" y1="4" x2="4" y2="12"/></svg></span>Voided</span><div class="meta">#C62828</div></div>
+      </div>
+    </div>
+
+    <div class="ds-sub">
+      <h3>Sync Status</h3>
+      <div class="status-grid">
+        <div class="status-demo"><span class="badge badge-sync-pending"><span class="icon icon-sm"><svg><circle cx="8" cy="8" r="6" stroke-dasharray="4 3"/></svg></span>Pending</span><div class="meta">#E65100</div></div>
+        <div class="status-demo"><span class="badge badge-synced"><span class="icon icon-sm"><svg><polyline points="4 8 8 12 16 4"/></svg></span>Synced</span><div class="meta">#2E7D32</div></div>
+        <div class="status-demo"><span class="badge badge-sync-fail"><span class="icon icon-sm"><svg><path d="M8 2L2 8M8 2L14 8M8 2v10"/></svg></span>Failed</span><div class="meta">#C62828</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TYPOGRAPHY -->
+  <section class="ds-section">
+    <h2 class="ds-section-title">Typography</h2>
+    <p class="ds-section-sub">DM Sans — one family, weight-driven hierarchy</p>
+
+    <div class="ds-sub">
+      <h3>Display &amp; Headlines</h3>
+      <div class="type-sample"><div class="label">Display Large · 48/800</div><div class="t-display-lg">198</div><div class="spec">Hero dashboard count — visible from 3+ feet</div></div>
+      <div class="type-sample"><div class="label">Display Medium · 36/700</div><div class="t-display-md">LPG Inventory</div><div class="spec">App title, onboarding, empty state headlines</div></div>
+      <div class="type-sample"><div class="label">Display Small · 28/700</div><div class="t-display-sm">Dashboard</div><div class="spec">Screen titles on large top bars</div></div>
+      <div class="type-sample"><div class="label">Headline Large · 24/700</div><div class="t-headline-lg">Recent Activity</div><div class="spec">Section headers within screens</div></div>
+      <div class="type-sample"><div class="label">Headline Medium · 20/600</div><div class="t-headline-md">11kg Petron LPG</div><div class="spec">Card headlines, detail screen titles</div></div>
+      <div class="type-sample"><div class="label">Headline Small · 18/600</div><div class="t-headline-sm">Needs Attention</div><div class="spec">Sub-section headers</div></div>
+    </div>
+
+    <div class="ds-sub">
+      <h3>Titles, Body &amp; Labels</h3>
+      <div class="type-sample"><div class="label">Title Large · 16/600</div><div class="t-title-lg">Mang Tomas Delivery Services</div><div class="spec">List item primary text, card titles</div></div>
+      <div class="type-sample"><div class="label">Title Medium · 15/600</div><div class="t-title-md">Select Customer</div><div class="spec">Form section header, dialog title</div></div>
+      <div class="type-sample"><div class="label">Title Small · 13/600 uppercase</div><div class="t-title-sm">Tank Status</div><div class="spec">Category label, overline text</div></div>
+      <div class="type-sample"><div class="label">Body Large · 16/400</div><div class="t-body-lg">Petron Gasul · Standard household tank · 11.0 kg</div><div class="spec">Primary body text, input content</div></div>
+      <div class="type-sample"><div class="label">Body Medium · 14/400</div><div class="t-body-md">White Isuzu Elf — assigned to Juan Dela Cruz</div><div class="spec">Supporting text, descriptions</div></div>
+      <div class="type-sample"><div class="label">Body Small · 12/400</div><div class="t-body-sm">Mar 26, 2026 · 2:30 PM · by Maria Santos</div><div class="spec">Metadata, timestamps, captions</div></div>
+      <div class="type-sample"><div class="label">Label Large · 14/600</div><div class="t-label-lg">New Outgoing</div><div class="spec">Button label, nav active label</div></div>
+      <div class="type-sample"><div class="label">Label Medium · 12/600</div><div class="t-label-md">FINALIZED</div><div class="spec">Badge text, tab labels</div></div>
+    </div>
+
+    <div class="ds-sub">
+      <h3>Monospace Numbers — JetBrains Mono</h3>
+      <div class="type-sample"><div class="label">Count Large · 28/700 tnum</div><div class="t-mono-lg" style="color:var(--status-filled)">120</div><div class="spec">Dashboard hero counts, detail stock numbers</div></div>
+      <div class="type-sample"><div class="label">Count Medium · 22/700 tnum</div><div class="t-mono-md" style="color:var(--accent)">45</div><div class="spec">Bucket counts in inventory cards</div></div>
+      <div class="type-sample"><div class="label">Receipt ID · 14/500</div><div class="t-mono-sm">OUT-20260326-001</div><div class="spec">Receipt numbers, transaction IDs</div></div>
+    </div>
+  </section>
+
+  <!-- SPACING -->
+  <section class="ds-section">
+    <h2 class="ds-section-title">Spacing</h2>
+    <p class="ds-section-sub">4dp base grid — every value is a multiple</p>
+    <div class="spacing-scale">
+      <div class="spacing-item"><div class="spacing-block" style="width:2px;height:2px"></div><div class="spacing-label">2<br>xxs</div></div>
+      <div class="spacing-item"><div class="spacing-block" style="width:4px;height:4px"></div><div class="spacing-label">4<br>xs</div></div>
+      <div class="spacing-item"><div class="spacing-block" style="width:8px;height:8px"></div><div class="spacing-label">8<br>sm</div></div>
+      <div class="spacing-item"><div class="spacing-block" style="width:12px;height:12px"></div><div class="spacing-label">12<br>md</div></div>
+      <div class="spacing-item"><div class="spacing-block" style="width:16px;height:16px"></div><div class="spacing-label">16<br>lg</div></div>
+      <div class="spacing-item"><div class="spacing-block" style="width:24px;height:24px"></div><div class="spacing-label">24<br>xl</div></div>
+      <div class="spacing-item"><div class="spacing-block" style="width:32px;height:32px"></div><div class="spacing-label">32<br>xxl</div></div>
+      <div class="spacing-item"><div class="spacing-block" style="width:48px;height:48px"></div><div class="spacing-label">48<br>3xl</div></div>
+    </div>
+  </section>
+
+  <!-- SHAPES -->
+  <section class="ds-section">
+    <h2 class="ds-section-title">Shape</h2>
+    <p class="ds-section-sub">Rounded, warm, approachable</p>
+    <div class="shape-grid">
+      <div class="shape-demo"><div class="shape-box" style="border-radius:4px">4</div><div class="shape-lbl">XS</div></div>
+      <div class="shape-demo"><div class="shape-box" style="border-radius:8px">8</div><div class="shape-lbl">SM</div></div>
+      <div class="shape-demo"><div class="shape-box" style="border-radius:12px">12</div><div class="shape-lbl">MD</div></div>
+      <div class="shape-demo"><div class="shape-box" style="border-radius:16px">16</div><div class="shape-lbl">LG</div></div>
+      <div class="shape-demo"><div class="shape-box" style="border-radius:24px">24</div><div class="shape-lbl">XL</div></div>
+      <div class="shape-demo"><div class="shape-box" style="border-radius:999px">Pill</div><div class="shape-lbl">Pill</div></div>
+      <div class="shape-demo"><div class="shape-box" style="border-radius:50%">Full</div><div class="shape-lbl">Circle</div></div>
+    </div>
+  </section>
+
+  <!-- ELEVATION -->
+  <section class="ds-section">
+    <h2 class="ds-section-title">Elevation</h2>
+    <p class="ds-section-sub">Warm-tinted shadows</p>
+    <div class="elevation-grid">
+      <div class="elevation-demo" style="box-shadow:none;border:1.5px solid var(--outline-variant)"><div class="level">0</div><div class="name">None</div></div>
+      <div class="elevation-demo" style="box-shadow:var(--shadow-xs)"><div class="level">1</div><div class="name">XS</div></div>
+      <div class="elevation-demo" style="box-shadow:var(--shadow-sm)"><div class="level">3</div><div class="name">SM</div></div>
+      <div class="elevation-demo" style="box-shadow:var(--shadow-md)"><div class="level">6</div><div class="name">MD</div></div>
+      <div class="elevation-demo" style="box-shadow:var(--shadow-lg)"><div class="level">12</div><div class="name">LG</div></div>
+    </div>
+  </section>
+
+  <!-- BUTTONS -->
+  <section class="ds-section">
+    <h2 class="ds-section-title">Buttons</h2>
+    <p class="ds-section-sub">Pill-shaped, weight-driven hierarchy</p>
+    <div class="ds-sub">
+      <h3>Variants</h3>
+      <div class="btn-row">
+        <button class="btn btn-primary">New Outgoing <span class="arrow"><span class="icon"><svg><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span></span></button>
+        <button class="btn btn-accent">Stock In</button>
+        <button class="btn btn-tonal">Save Draft</button>
+        <button class="btn btn-outlined">Cancel</button>
+        <button class="btn btn-text">Skip</button>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-danger">Void Receipt</button>
+        <button class="btn btn-icon"><span class="icon"><svg><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></span></button>
+        <button class="btn btn-icon"><span class="icon"><svg><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg></span></button>
+        <button class="btn btn-primary" disabled>Disabled</button>
+      </div>
+      <div style="max-width:380px">
+        <button class="btn btn-primary btn-lg">Confirm &amp; Finalize <span class="arrow"><span class="icon"><svg><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FORMS -->
+  <section class="ds-section">
+    <h2 class="ds-section-title">Form Inputs</h2>
+    <p class="ds-section-sub">Clear labels, generous tap areas, inline validation</p>
+    <div style="max-width:400px">
+      <div class="form-group">
+        <label class="form-label">Customer Name <span class="req">*</span></label>
+        <input type="text" class="form-input" value="Mang Tomas Delivery Services">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Quantity</label>
+        <input type="number" class="form-input" value="10">
+        <div class="form-hint">Available stock: 120 filled tanks</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <input type="text" class="form-input form-input-err" value="">
+        <div class="form-err"><span class="icon icon-sm"><svg><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span> Please add a note explaining the adjustment</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INVENTORY DISPLAY -->
+  <section class="ds-section">
+    <h2 class="ds-section-title">Inventory Display</h2>
+    <p class="ds-section-sub">Status-first count buckets — readable at arm's length</p>
+    <div class="card card-click" style="max-width:400px;margin-bottom:var(--space-lg)">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-md)">
+        <div><div class="t-title-lg">11kg Petron LPG</div><div class="t-body-sm">Petron Gasul · 11.0 kg</div></div>
+        <span class="icon" style="color:var(--on-surface-variant)"><svg><polyline points="9 18 15 12 9 6"/></svg></span>
+      </div>
+      <div class="bucket-row">
+        <div class="bucket"><div class="count" style="color:var(--status-filled)">120</div><div class="blbl">Filled</div></div>
+        <div class="bucket"><div class="count" style="color:var(--status-empty)">45</div><div class="blbl">Empty</div></div>
+        <div class="bucket"><div class="count" style="color:var(--status-refill)">30</div><div class="blbl">Refill</div></div>
+        <div class="bucket"><div class="count" style="color:var(--status-damaged)">3</div><div class="blbl">Damaged</div></div>
+      </div>
+    </div>
+    <div class="card card-outlined" style="max-width:400px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-md)">
+        <div><div class="t-title-lg">22kg Petron LPG</div><div class="t-body-sm">Petron Gasul · 22.0 kg</div></div>
+        <span class="icon" style="color:var(--on-surface-variant)"><svg><polyline points="9 18 15 12 9 6"/></svg></span>
+      </div>
+      <div class="bucket-row">
+        <div class="bucket"><div class="count" style="color:var(--status-filled)">60</div><div class="blbl">Filled</div></div>
+        <div class="bucket"><div class="count" style="color:var(--status-empty)">20</div><div class="blbl">Empty</div></div>
+        <div class="bucket"><div class="count" style="color:var(--status-refill)">15</div><div class="blbl">Refill</div></div>
+        <div class="bucket"><div class="count" style="color:var(--status-damaged)">1</div><div class="blbl">Damaged</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NAVIGATION -->
+  <section class="ds-section">
+    <h2 class="ds-section-title">Navigation</h2>
+    <p class="ds-section-sub">Top bar + bottom nav + step indicators</p>
+
+    <div class="ds-sub">
+      <h3>Top App Bar — Primary</h3>
+      <div class="top-bar">
+        <span class="icon"><svg><polyline points="15 18 9 12 15 6"/></svg></span>
+        <span class="title">Outgoing Transaction</span>
+        <span class="icon"><svg><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg></span>
+      </div>
+    </div>
+
+    <div class="ds-sub">
+      <h3>Top App Bar — Surface</h3>
+      <div class="top-bar top-bar-surface">
+        <span class="icon"><svg><polyline points="15 18 9 12 15 6"/></svg></span>
+        <span class="title">Inventory</span>
+        <span class="icon"><svg><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+      </div>
+    </div>
+
+    <div class="ds-sub">
+      <h3>Bottom Navigation</h3>
+      <div class="bottom-nav">
+        <button class="nav-tab active">
+          <span class="nav-pill"></span>
+          <span class="nav-icon"><span class="icon"><svg><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span></span>
+          <span class="nav-label">Dashboard</span>
+        </button>
+        <button class="nav-tab">
+          <span class="nav-icon"><span class="icon"><svg><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span></span>
+          <span class="nav-label">Inventory</span>
+        </button>
+        <button class="nav-tab">
+          <span class="nav-icon"><span class="icon"><svg><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></span></span>
+          <span class="nav-label">Outgoing</span>
+        </button>
+        <button class="nav-tab">
+          <span class="nav-icon"><span class="icon"><svg><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13h4"/><path d="M10 17h4"/><path d="M10 9h1"/></svg></span></span>
+          <span class="nav-label">Receipts</span>
+        </button>
+        <button class="nav-tab">
+          <span class="nav-icon"><span class="icon"><svg><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="18" x2="20" y2="18"/></svg></span></span>
+          <span class="nav-label">More</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="ds-sub">
+      <h3>Step Indicator</h3>
+      <div class="step-row">
+        <div class="step step-done"><div class="step-circle"><span class="icon icon-sm" style="color:var(--on-primary)"><svg><polyline points="4 8 8 12 16 4"/></svg></span></div><div class="step-lbl">Customer</div><div class="step-line"></div></div>
+        <div class="step step-done"><div class="step-circle"><span class="icon icon-sm" style="color:var(--on-primary)"><svg><polyline points="4 8 8 12 16 4"/></svg></span></div><div class="step-lbl">Items</div><div class="step-line"></div></div>
+        <div class="step step-now"><div class="step-circle">3</div><div class="step-lbl">Notes</div><div class="step-line"></div></div>
+        <div class="step step-next"><div class="step-circle">4</div><div class="step-lbl">Review</div><div class="step-line"></div></div>
+        <div class="step step-next"><div class="step-circle">5</div><div class="step-lbl">Sign</div><div class="step-line"></div></div>
+        <div class="step step-next"><div class="step-circle">6</div><div class="step-lbl">Done</div></div>
+      </div>
+    </div>
+
+    <div class="ds-sub">
+      <h3>Offline Banner</h3>
+      <div class="offline-banner"><span class="icon icon-sm"><svg><path d="M2 12 7 3h10l5 9-5 9H7Z" fill="none"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span> You're offline — changes saved locally</div>
+    </div>
+  </section>
+
+  <!-- RECEIPT -->
+  <section class="ds-section">
+    <h2 class="ds-section-title">Receipt</h2>
+    <p class="ds-section-sub">Immutable document — dashed border, no edit affordance</p>
+    <div class="receipt">
+      <div class="receipt-hdr">RECEIPT<br><span class="t-mono-sm">OUT-20260326-001</span></div>
+      <hr class="receipt-div">
+      <div class="receipt-row"><span class="receipt-lbl">Date</span><span class="receipt-val">Mar 26, 2026 · 2:30 PM</span></div>
+      <div class="receipt-row"><span class="receipt-lbl">Customer</span><span class="receipt-val">Mang Tomas Delivery</span></div>
+      <div class="receipt-row"><span class="receipt-lbl">Truck</span><span class="receipt-val">ABC-1234 (White Isuzu)</span></div>
+      <div class="receipt-row"><span class="receipt-lbl">Staff</span><span class="receipt-val">Maria Santos</span></div>
+      <hr class="receipt-div">
+      <div class="receipt-item">11kg Petron (Filled) × 10</div>
+      <div class="receipt-item">22kg Petron (Filled) × 5</div>
+      <hr class="receipt-div">
+      <div class="receipt-total">15 tanks</div>
+      <hr class="receipt-div">
+      <div class="receipt-row"><span class="receipt-lbl">Notes</span><span class="receipt-val">Handle with care</span></div>
+      <div class="receipt-sig"><span class="icon icon-sm"><svg><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span> Pedro Reyes (Driver)</div>
+      <div class="receipt-status"><span class="badge badge-finalized"><span class="icon icon-sm"><svg><polyline points="4 8 8 12 16 4"/></svg></span>FINALIZED</span></div>
+    </div>
+  </section>
+
+  <!-- PHONE MOCKUPS -->
+  <section class="ds-section">
+    <h2 class="ds-section-title">Screen Previews</h2>
+    <p class="ds-section-sub">Design system applied to key screens</p>
+    <div class="phone-gallery">
+
+      <!-- DASHBOARD -->
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-body">
+          <div class="m-topbar">
+            <span class="title">Dashboard</span>
+            <span class="icon" style="opacity:.85"><svg><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+          </div>
+          <div class="m-content">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:var(--space-lg);font-size:12px;color:var(--sync-synced)">
+              <span class="icon icon-sm"><svg><polyline points="4 8 8 12 16 4"/></svg></span> Synced · 2 min ago
+            </div>
+            <div class="summary-row">
+              <div class="summary-card"><div class="num" style="color:var(--primary)">198</div><div class="slbl">Total Stock</div></div>
+              <div class="summary-card"><div class="num" style="color:var(--accent)">8</div><div class="slbl">Out Today</div></div>
+              <div class="summary-card"><div class="num" style="color:var(--sync-pending)">3</div><div class="slbl">Pending</div></div>
+            </div>
+            <div class="quick-row">
+              <button class="btn btn-primary" style="font-size:12px;padding:10px 12px"><span class="icon icon-sm"><svg><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></span> New Outgoing</button>
+              <button class="btn btn-tonal" style="font-size:12px;padding:10px 12px"><span class="icon icon-sm"><svg><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span> Stock In</button>
+            </div>
+
+            <div class="m-section"><h3>Needs Attention</h3></div>
+            <div class="m-item">
+              <div class="item-icon" style="background:var(--status-empty-container);color:var(--status-empty)"><span class="icon icon-sm"><svg><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span></div>
+              <div class="item-body"><div class="item-title">Low stock: 11kg Solane</div><div class="item-sub">Only 3 filled remaining</div></div>
+            </div>
+            <div class="m-item">
+              <div class="item-icon" style="background:var(--sync-pending-bg);color:var(--sync-pending)"><span class="icon icon-sm"><svg><circle cx="12" cy="12" r="10" stroke-dasharray="6 4"/></svg></span></div>
+              <div class="item-body"><div class="item-title">3 receipts pending sync</div><div class="item-sub">Waiting for connection</div></div>
+            </div>
+
+            <div class="m-section" style="margin-top:var(--space-lg)"><h3>Recent</h3><a href="#">View all</a></div>
+            <div class="m-item">
+              <div class="item-icon" style="background:var(--status-finalized-container);color:var(--status-finalized)"><span class="icon icon-sm"><svg><polyline points="4 8 8 12 16 4"/></svg></span></div>
+              <div class="item-body"><div class="item-title">OUT-20260326-001</div><div class="item-sub">Mang Tomas · 15 tanks · 2:30 PM</div></div>
+              <span class="badge badge-finalized" style="font-size:10px;padding:2px 8px">Finalized</span>
+            </div>
+            <div class="m-item">
+              <div class="item-icon" style="background:var(--status-draft-container);color:var(--status-draft)"><span class="icon icon-sm"><svg><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></span></div>
+              <div class="item-body"><div class="item-title">OUT-20260326-002</div><div class="item-sub">JR Gas Express · 8 tanks</div></div>
+              <span class="badge badge-draft" style="font-size:10px;padding:2px 8px">Draft</span>
+            </div>
+          </div>
+
+          <div class="m-bottomnav">
+            <button class="nav-tab active"><span class="nav-pill"></span><span class="nav-icon"><span class="icon"><svg><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span></span><span class="nav-label">Dashboard</span></button>
+            <button class="nav-tab"><span class="nav-icon"><span class="icon"><svg><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span></span><span class="nav-label">Inventory</span></button>
+            <button class="nav-tab"><span class="nav-icon"><span class="icon"><svg><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></span></span><span class="nav-label">Outgoing</span></button>
+            <button class="nav-tab"><span class="nav-icon"><span class="icon"><svg><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg></span></span><span class="nav-label">Receipts</span></button>
+            <button class="nav-tab"><span class="nav-icon"><span class="icon"><svg><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="18" x2="20" y2="18"/></svg></span></span><span class="nav-label">More</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- INVENTORY -->
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-body">
+          <div class="m-topbar" style="background:var(--surface);color:var(--on-surface);box-shadow:var(--shadow-xs)">
+            <span class="title" style="color:var(--primary)">Inventory</span>
+            <span class="icon" style="color:var(--primary)"><svg><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+          </div>
+          <div class="m-content">
+            <div style="display:flex;gap:8px;margin-bottom:var(--space-lg);flex-wrap:wrap">
+              <span class="badge" style="background:var(--primary);color:var(--on-primary);cursor:pointer;padding:6px 14px">All</span>
+              <span class="badge" style="background:var(--surface);color:var(--on-surface-variant);border:1.5px solid var(--outline);cursor:pointer;padding:6px 14px">Petron</span>
+              <span class="badge" style="background:var(--surface);color:var(--on-surface-variant);border:1.5px solid var(--outline);cursor:pointer;padding:6px 14px">Solane</span>
+            </div>
+
+            <div class="card card-click" style="margin-bottom:var(--space-md)">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-md)">
+                <div><div class="t-title-lg">11kg Petron LPG</div><div class="t-body-sm">Petron Gasul · 11.0 kg</div></div>
+                <span class="icon" style="color:var(--on-surface-variant)"><svg><polyline points="9 18 15 12 9 6"/></svg></span>
+              </div>
+              <div class="bucket-row">
+                <div class="bucket"><div class="count" style="color:var(--status-filled)">120</div><div class="blbl">Filled</div></div>
+                <div class="bucket"><div class="count" style="color:var(--status-empty)">45</div><div class="blbl">Empty</div></div>
+                <div class="bucket"><div class="count" style="color:var(--status-refill)">30</div><div class="blbl">Refill</div></div>
+                <div class="bucket"><div class="count" style="color:var(--status-damaged)">3</div><div class="blbl">Dmgd</div></div>
+              </div>
+            </div>
+
+            <div class="card card-click" style="margin-bottom:var(--space-md)">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-md)">
+                <div><div class="t-title-lg">22kg Petron LPG</div><div class="t-body-sm">Petron Gasul · 22.0 kg</div></div>
+                <span class="icon" style="color:var(--on-surface-variant)"><svg><polyline points="9 18 15 12 9 6"/></svg></span>
+              </div>
+              <div class="bucket-row">
+                <div class="bucket"><div class="count" style="color:var(--status-filled)">60</div><div class="blbl">Filled</div></div>
+                <div class="bucket"><div class="count" style="color:var(--status-empty)">20</div><div class="blbl">Empty</div></div>
+                <div class="bucket"><div class="count" style="color:var(--status-refill)">15</div><div class="blbl">Refill</div></div>
+                <div class="bucket"><div class="count" style="color:var(--status-damaged)">1</div><div class="blbl">Dmgd</div></div>
+              </div>
+            </div>
+
+            <div class="card card-click" style="margin-bottom:var(--space-md)">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-md)">
+                <div><div class="t-title-lg">50kg Petron LPG</div><div class="t-body-sm">Petron Gasul · 50.0 kg</div></div>
+                <span class="icon" style="color:var(--on-surface-variant)"><svg><polyline points="9 18 15 12 9 6"/></svg></span>
+              </div>
+              <div class="bucket-row">
+                <div class="bucket"><div class="count" style="color:var(--status-filled)">18</div><div class="blbl">Filled</div></div>
+                <div class="bucket"><div class="count" style="color:var(--status-empty)">7</div><div class="blbl">Empty</div></div>
+                <div class="bucket"><div class="count" style="color:var(--status-refill)">5</div><div class="blbl">Refill</div></div>
+                <div class="bucket"><div class="count" style="color:var(--status-damaged)">0</div><div class="blbl">Dmgd</div></div>
+              </div>
+            </div>
+
+            <div class="card card-click">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-md)">
+                <div><div class="t-title-lg">11kg Solane LPG</div><div class="t-body-sm">Solane · 11.0 kg</div></div>
+                <span class="icon" style="color:var(--on-surface-variant)"><svg><polyline points="9 18 15 12 9 6"/></svg></span>
+              </div>
+              <div class="bucket-row">
+                <div class="bucket"><div class="count" style="color:var(--status-filled)">35</div><div class="blbl">Filled</div></div>
+                <div class="bucket"><div class="count" style="color:var(--status-empty)">12</div><div class="blbl">Empty</div></div>
+                <div class="bucket"><div class="count" style="color:var(--status-refill)">8</div><div class="blbl">Refill</div></div>
+                <div class="bucket"><div class="count" style="color:var(--status-damaged)">0</div><div class="blbl">Dmgd</div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="m-bottomnav">
+            <button class="nav-tab"><span class="nav-icon"><span class="icon"><svg><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span></span><span class="nav-label">Dashboard</span></button>
+            <button class="nav-tab active"><span class="nav-pill"></span><span class="nav-icon"><span class="icon"><svg><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg></span></span><span class="nav-label">Inventory</span></button>
+            <button class="nav-tab"><span class="nav-icon"><span class="icon"><svg><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></span></span><span class="nav-label">Outgoing</span></button>
+            <button class="nav-tab"><span class="nav-icon"><span class="icon"><svg><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg></span></span><span class="nav-label">Receipts</span></button>
+            <button class="nav-tab"><span class="nav-icon"><span class="icon"><svg><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="18" x2="20" y2="18"/></svg></span></span><span class="nav-label">More</span></button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- DARK MODE -->
+  <section class="ds-section">
+    <h2 class="ds-section-title">Dark Mode</h2>
+    <p class="ds-section-sub">Inverted tokens, same hierarchy</p>
+    <div class="dark-box">
+      <div style="display:flex;gap:var(--space-md);flex-wrap:wrap;margin-bottom:var(--space-xl)">
+        <div class="swatch" style="width:140px"><div class="swatch-color" style="background:#81C784"><span>#81C784</span></div><div class="swatch-info"><div class="swatch-name" style="color:var(--on-surface)">Primary</div><div class="swatch-role" style="color:var(--on-surface-variant)">Interactive</div></div></div>
+        <div class="swatch" style="width:140px"><div class="swatch-color" style="background:#FFB74D"><span>#FFB74D</span></div><div class="swatch-info"><div class="swatch-name" style="color:var(--on-surface)">Accent</div><div class="swatch-role" style="color:var(--on-surface-variant)">Attention</div></div></div>
+        <div class="swatch" style="width:140px"><div class="swatch-color" style="background:#1E1E1E"><span style="color:#aaa">#1E1E1E</span></div><div class="swatch-info"><div class="swatch-name" style="color:var(--on-surface)">Surface</div><div class="swatch-role" style="color:var(--on-surface-variant)">Cards</div></div></div>
+        <div class="swatch" style="width:140px"><div class="swatch-color" style="background:#121212"><span style="color:#aaa">#121212</span></div><div class="swatch-info"><div class="swatch-name" style="color:var(--on-surface)">Background</div><div class="swatch-role" style="color:var(--on-surface-variant)">Page bg</div></div></div>
+      </div>
+      <div class="card" style="max-width:360px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-md)">
+          <div><div class="t-title-lg" style="color:var(--on-surface)">11kg Petron LPG</div><div class="t-body-sm" style="color:var(--on-surface-variant)">Petron Gasul · 11.0 kg</div></div>
+        </div>
+        <div class="bucket-row">
+          <div class="bucket"><div class="count" style="color:#81C784">120</div><div class="blbl">Filled</div></div>
+          <div class="bucket"><div class="count" style="color:#FFB74D">45</div><div class="blbl">Empty</div></div>
+          <div class="bucket"><div class="count" style="color:#90CAF9">30</div><div class="blbl">Refill</div></div>
+          <div class="bucket"><div class="count" style="color:#EF9A9A">3</div><div class="blbl">Dmgd</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer style="text-align:center;padding:var(--space-3xl) var(--space-lg);color:var(--on-surface-variant);font-size:13px">
+    <p>LPG Inventory Design System v1.1</p>
+    <p style="margin-top:var(--space-xs)">Forest Green + Warm Orange · DM Sans + JetBrains Mono · Lucide Icons</p>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LPG Inventory — Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   LPG INVENTORY — PROTOTYPE v2.0
+   Design System: Forest Green + Warm Orange + DM Sans
+   Icons: Inline Lucide SVGs
+   ============================================================ */
+:root {
+  /* ── Primary (Forest Green) ── */
+  --primary: #1B5E20; --primary-light: #2E7D32; --primary-dark: #0A3D0A;
+  --primary-container: #C8E6C9; --on-primary: #FFFFFF; --on-primary-container: #0A3D0A;
+
+  /* ── Accent (Warm Orange) ── */
+  --accent: #E65100; --accent-light: #FF6D00; --accent-container: #FFE0B2;
+  --on-accent: #FFFFFF; --on-accent-container: #3E2723;
+
+  /* ── Surface & Background ── */
+  --background: #F1F8E9; --surface: #FFFAF0; --surface-dim: #F5F0E8;
+  --surface-variant: #E8F5E9; --on-background: #1B1B1B; --on-surface: #1B1B1B;
+  --on-surface-variant: #546E52; --outline: #C5D9C3; --outline-variant: #DDE8DC;
+
+  /* ── Error ── */
+  --error: #C62828; --error-container: #FFEBEE;
+
+  /* ── Tank Statuses ── */
+  --filled: #2E7D32; --filled-container: #E8F5E9;
+  --empty: #E65100; --empty-container: #FFF3E0;
+  --refill: #1565C0; --refill-container: #E3F2FD;
+  --damaged: #C62828; --damaged-container: #FFEBEE;
+  --return: #616161; --return-container: #F5F5F5;
+
+  /* ── Transaction Statuses ── */
+  --draft: #F57F17; --draft-container: #FFF8E1;
+  --pending-sig: #E65100; --pending-sig-container: #FFF3E0;
+  --finalized: #2E7D32; --finalized-container: #E8F5E9;
+  --voided: #C62828; --voided-container: #FFEBEE;
+
+  /* ── Sync Statuses ── */
+  --synced: #2E7D32; --sync-pending: #E65100; --sync-fail: #C62828;
+  --synced-bg: #E8F5E9; --sync-pending-bg: #FFF3E0; --sync-fail-bg: #FFEBEE;
+
+  /* ── Typography ── */
+  --font-sans: 'DM Sans', -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+
+  /* ── Spacing (4dp base) ── */
+  --space-xs: 4px; --space-sm: 8px; --space-md: 12px; --space-lg: 16px; --space-xl: 24px; --space-xxl: 32px;
+
+  /* ── Shape ── */
+  --radius-xs: 4px; --radius-sm: 8px; --radius-md: 12px; --radius-lg: 16px; --radius-xl: 24px; --radius-pill: 999px;
+
+  /* ── Elevation ── */
+  --shadow-xs: 0 1px 3px rgba(27,94,32,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-sm: 0 2px 8px rgba(27,94,32,0.10), 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 16px rgba(27,94,32,0.12), 0 2px 6px rgba(0,0,0,0.06);
+
+  /* ── Motion ── */
+  --duration-fast: 150ms; --duration-standard: 250ms;
+  --easing-standard: cubic-bezier(0.4,0,0.2,1);
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { -webkit-font-smoothing:antialiased; }
+body { font-family: var(--font-sans); background: var(--background); color: var(--on-surface); overflow: hidden; height: 100vh; line-height: 1.5; }
+#app { max-width: 430px; margin: 0 auto; height: 100vh; display: flex; flex-direction: column; background: var(--background); position: relative; box-shadow: 0 0 40px rgba(27,94,32,0.15); }
+
+/* ── Lucide icon base ── */
+.icon { display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+.icon svg { width:20px; height:20px; stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.icon-sm svg { width:16px; height:16px; }
+.icon-lg svg { width:24px; height:24px; }
+
+/* ── Top Bar ── */
+.topbar { background: var(--primary); color: var(--on-primary); padding: 14px var(--space-lg); display: flex; align-items: center; gap: var(--space-md); min-height: 56px; z-index: 10; }
+.topbar .back { cursor: pointer; opacity: 0.9; transition: opacity var(--duration-fast); }
+.topbar .back:hover { opacity: 1; }
+.topbar .title { flex: 1; font-size: 18px; font-weight: 600; letter-spacing: -0.2px; }
+.topbar .action { cursor: pointer; opacity: 0.9; }
+
+/* ── Offline Banner ── */
+.offline-banner { background: var(--on-surface-variant); color: var(--on-primary); text-align: center; padding: 6px; font-size: 12px; font-weight: 500; display: none; }
+.offline-banner.show { display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+/* ── Content Area ── */
+.content { flex: 1; overflow-y: auto; padding: var(--space-lg); padding-bottom: 80px; }
+
+/* ── Bottom Nav ── */
+.bottomnav { display: flex; background: var(--surface); border-top: 1px solid var(--outline-variant); position: absolute; bottom: 0; left: 0; right: 0; z-index: 10; box-shadow: 0 -2px 8px rgba(27,94,32,0.06); }
+.bottomnav .tab { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 8px 4px 6px; cursor: pointer; font-size: 11px; font-weight: 500; color: var(--on-surface-variant); gap: 2px; transition: color var(--duration-fast); position: relative; }
+.bottomnav .tab.active { color: var(--primary); font-weight: 600; }
+.bottomnav .tab .nav-badge { background: var(--accent); color: var(--on-accent); font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: var(--radius-pill); position: absolute; top: 4px; right: calc(50% - 20px); }
+
+/* ── Cards ── */
+.card { background: var(--surface); border-radius: var(--radius-md); padding: var(--space-lg); margin-bottom: var(--space-md); box-shadow: var(--shadow-xs); border: 1px solid var(--outline-variant); }
+.card.clickable { cursor: pointer; transition: transform var(--duration-fast) var(--easing-standard), box-shadow var(--duration-fast); }
+.card.clickable:active { transform: scale(0.98); box-shadow: var(--shadow-sm); }
+
+/* ── Status Badges ── */
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 600; letter-spacing: 0.2px; white-space: nowrap; }
+.badge .icon svg { width:12px; height:12px; }
+.badge.filled { background: var(--filled-container); color: var(--filled); }
+.badge.empty { background: var(--empty-container); color: var(--empty); }
+.badge.for_refill { background: var(--refill-container); color: var(--refill); }
+.badge.damaged { background: var(--damaged-container); color: var(--damaged); }
+.badge.for_return { background: var(--return-container); color: var(--return); }
+.badge.draft { background: var(--draft-container); color: var(--draft); }
+.badge.pending_signature { background: var(--pending-sig-container); color: var(--pending-sig); }
+.badge.finalized { background: var(--finalized-container); color: var(--finalized); }
+.badge.voided { background: var(--voided-container); color: var(--voided); text-decoration: line-through; }
+.badge.synced { background: var(--synced-bg); color: var(--synced); }
+.badge.pending { background: var(--sync-pending-bg); color: var(--sync-pending); }
+
+/* ── Stock Buckets ── */
+.buckets { display: flex; gap: var(--space-sm); margin: var(--space-sm) 0; flex-wrap: wrap; }
+.bucket { flex: 1; min-width: 70px; text-align: center; padding: var(--space-sm); border-radius: var(--radius-sm); background: var(--surface-variant); }
+.bucket .count { font-family: var(--font-mono); font-size: 22px; font-weight: 700; font-feature-settings: "tnum"; }
+.bucket .label { font-size: 11px; font-weight: 500; color: var(--on-surface-variant); }
+
+/* ── Forms ── */
+.form-group { margin-bottom: var(--space-lg); }
+.form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--on-surface-variant); margin-bottom: 6px; }
+.form-group label .required { color: var(--error); }
+.form-input { width: 100%; padding: 12px; border: 2px solid var(--outline); border-radius: var(--radius-sm); font-size: 16px; font-family: var(--font-sans); outline: none; transition: border-color var(--duration-fast); background: var(--surface); color: var(--on-surface); }
+.form-input:focus { border-color: var(--primary); }
+select.form-input { appearance: none; background: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%23546E52' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center var(--surface); }
+textarea.form-input { resize: vertical; min-height: 100px; font-family: var(--font-sans); }
+.form-hint { font-size: 12px; color: var(--on-surface-variant); margin-top: 4px; }
+.form-error { font-size: 12px; color: var(--error); margin-top: 4px; display: none; }
+
+/* ── Buttons ── */
+.btn { display: block; width: 100%; padding: 14px; border: none; border-radius: var(--radius-sm); font-size: 16px; font-weight: 600; font-family: var(--font-sans); cursor: pointer; text-align: center; transition: opacity var(--duration-fast), transform var(--duration-fast); }
+.btn:active { opacity: 0.85; transform: scale(0.99); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+.btn-primary { background: var(--primary); color: var(--on-primary); }
+.btn-accent { background: var(--accent); color: var(--on-accent); }
+.btn-danger { background: var(--error); color: var(--on-primary); }
+.btn-outline { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
+.btn-ghost { background: transparent; color: var(--on-surface-variant); }
+.btn-sm { padding: 8px 16px; font-size: 14px; width: auto; display: inline-block; }
+.btn-row { display: flex; gap: var(--space-md); margin-top: var(--space-lg); }
+.btn-row .btn { flex: 1; }
+
+/* ── Quick Add Buttons ── */
+.quick-btns { display: flex; gap: var(--space-sm); margin-top: var(--space-sm); }
+.quick-btn { padding: 8px 16px; border: 1px solid var(--outline); border-radius: var(--radius-pill); background: var(--surface); cursor: pointer; font-size: 14px; font-weight: 600; font-family: var(--font-sans); color: var(--primary); transition: background var(--duration-fast); }
+.quick-btn:active { background: var(--primary-container); }
+
+/* ── Stepper ── */
+.stepper { display: flex; align-items: center; justify-content: center; gap: 0; padding: var(--space-lg) var(--space-sm); }
+.step-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; border: 2px solid var(--outline); color: var(--on-surface-variant); background: var(--surface); }
+.step-dot.active { border-color: var(--primary); color: var(--on-primary); background: var(--primary); }
+.step-dot.done { border-color: var(--finalized); color: var(--on-primary); background: var(--finalized); }
+.step-line { width: 24px; height: 2px; background: var(--outline); }
+.step-line.done { background: var(--finalized); }
+
+/* ── List Items ── */
+.list-item { display: flex; align-items: center; padding: 14px var(--space-lg); background: var(--surface); border-bottom: 1px solid var(--outline-variant); cursor: pointer; gap: var(--space-md); transition: background var(--duration-fast); }
+.list-item:active { background: var(--surface-variant); }
+.list-item .info { flex: 1; }
+.list-item .info .primary { font-size: 15px; font-weight: 500; }
+.list-item .info .secondary { font-size: 13px; color: var(--on-surface-variant); }
+.list-item .chevron { color: var(--on-surface-variant); }
+.radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--outline); display: flex; align-items: center; justify-content: center; }
+.radio.selected { border-color: var(--primary); }
+.radio.selected::after { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); }
+
+/* ── Summary Grid ── */
+.summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md); margin-bottom: var(--space-lg); }
+.summary-card { background: var(--surface); border-radius: var(--radius-md); padding: var(--space-lg); text-align: center; box-shadow: var(--shadow-xs); border: 1px solid var(--outline-variant); }
+.summary-card .value { font-family: var(--font-mono); font-size: 28px; font-weight: 700; font-feature-settings: "tnum"; }
+.summary-card .label { font-size: 12px; font-weight: 500; color: var(--on-surface-variant); margin-top: 4px; }
+
+/* ── Section Headers ── */
+.section-header { font-size: 13px; font-weight: 600; color: var(--on-surface-variant); text-transform: uppercase; letter-spacing: 0.8px; margin: var(--space-lg) 0 var(--space-sm); }
+
+/* ── Signature Canvas ── */
+.sig-canvas { border: 2px dashed var(--outline); border-radius: var(--radius-sm); background: var(--surface); touch-action: none; width: 100%; height: 150px; cursor: crosshair; }
+
+/* ── Banners ── */
+.locked-banner { background: var(--filled-container); border: 1px solid var(--primary-container); border-radius: var(--radius-sm); padding: var(--space-md); display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-md); font-size: 13px; font-weight: 500; color: var(--finalized); }
+.warning-banner { background: var(--empty-container); border: 1px solid var(--accent-container); border-radius: var(--radius-sm); padding: var(--space-md); display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-md); font-size: 13px; font-weight: 500; color: var(--accent); }
+.danger-banner { background: var(--damaged-container); border: 1px solid #FFCDD2; border-radius: var(--radius-sm); padding: var(--space-md); font-size: 13px; color: var(--error); text-align: center; }
+
+/* ── Review Table ── */
+.review-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.review-table th { text-align: left; padding: 8px; border-bottom: 2px solid var(--outline); font-weight: 600; color: var(--on-surface-variant); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+.review-table td { padding: 8px; border-bottom: 1px solid var(--outline-variant); }
+.review-table .total td { font-weight: 700; border-top: 2px solid var(--on-surface); font-family: var(--font-mono); }
+
+/* ── Checkbox ── */
+.checkbox-row { display: flex; align-items: center; gap: 10px; padding: 12px 0; cursor: pointer; }
+.checkbox { width: 22px; height: 22px; border: 2px solid var(--outline); border-radius: var(--radius-xs); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all var(--duration-fast); }
+.checkbox.checked { background: var(--primary); border-color: var(--primary); color: var(--on-primary); font-size: 14px; }
+
+/* ── Tabs ── */
+.tabs { display: flex; gap: 0; background: var(--surface); border-radius: var(--radius-sm); overflow: hidden; margin-bottom: var(--space-lg); border: 1px solid var(--outline); }
+.tab-btn { flex: 1; padding: 10px; text-align: center; font-size: 13px; font-weight: 500; cursor: pointer; border: none; background: none; font-family: var(--font-sans); color: var(--on-surface-variant); transition: all var(--duration-fast); }
+.tab-btn.active { background: var(--primary); color: var(--on-primary); font-weight: 600; }
+
+/* ── Success Screen ── */
+.success-icon { text-align: center; margin: var(--space-xl) 0 var(--space-lg); }
+.success-icon .icon svg { width: 64px; height: 64px; stroke-width: 1.5; }
+.success-text { text-align: center; font-size: 20px; font-weight: 700; color: var(--finalized); margin-bottom: var(--space-sm); letter-spacing: -0.3px; }
+.success-sub { text-align: center; font-size: 14px; color: var(--on-surface-variant); margin-bottom: var(--space-xl); }
+
+/* ── Movement Row ── */
+.movement-row { padding: 10px 0; border-bottom: 1px solid var(--outline-variant); }
+.movement-row .time { font-size: 12px; color: var(--on-surface-variant); }
+.movement-row .desc { font-size: 14px; margin-top: 2px; }
+.movement-row .user { font-size: 12px; color: var(--on-surface-variant); }
+
+/* ── Login ── */
+.login-container { display: flex; flex-direction: column; justify-content: center; height: 100vh; padding: var(--space-xxl) var(--space-xl); background: var(--surface); }
+.login-logo { text-align: center; margin-bottom: var(--space-xxl); }
+.login-logo .brand { font-size: 28px; font-weight: 800; color: var(--primary); letter-spacing: -1px; }
+.login-logo .sub { font-size: 14px; font-weight: 400; color: var(--on-surface-variant); margin-top: 4px; }
+
+/* ── PIN Screen ── */
+.pin-dots { display: flex; gap: 12px; justify-content: center; margin: var(--space-xl) 0; }
+.pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--outline); transition: all var(--duration-fast); }
+.pin-dot.filled { background: var(--primary); border-color: var(--primary); }
+.pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-md); max-width: 280px; margin: 0 auto; }
+.pin-key { padding: 16px; text-align: center; font-size: 24px; font-weight: 500; border-radius: 50%; cursor: pointer; background: var(--surface-variant); border: none; font-family: var(--font-sans); color: var(--on-surface); transition: background var(--duration-fast); }
+.pin-key:active { background: var(--primary-container); }
+.pin-key.empty { background: transparent; cursor: default; }
+
+/* ── Item Chip ── */
+.item-chip { display: flex; align-items: center; justify-content: space-between; background: var(--surface-variant); border-radius: var(--radius-sm); padding: var(--space-md); margin-bottom: var(--space-sm); }
+.item-chip .remove { color: var(--error); cursor: pointer; }
+
+/* ── Sync dot ── */
+.sync-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.sync-dot.online { background: var(--synced); }
+.sync-dot.offline { background: var(--on-surface-variant); }
+
+/* ── Profile ── */
+.profile-card { display: flex; align-items: center; gap: 14px; padding: var(--space-lg); background: var(--surface); border-radius: var(--radius-md); margin-bottom: var(--space-lg); box-shadow: var(--shadow-xs); border: 1px solid var(--outline-variant); }
+.profile-avatar { width: 48px; height: 48px; border-radius: 50%; background: var(--primary); color: var(--on-primary); display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; }
+.menu-item { display: flex; align-items: center; padding: 14px var(--space-lg); background: var(--surface); border-bottom: 1px solid var(--outline-variant); cursor: pointer; gap: var(--space-md); font-size: 15px; font-weight: 500; transition: background var(--duration-fast); }
+.menu-item:active { background: var(--surface-variant); }
+.menu-item .mi-icon { color: var(--primary); }
+.menu-item .chevron { margin-left: auto; color: var(--on-surface-variant); }
+.menu-item .desc { font-size: 12px; color: var(--on-surface-variant); font-weight: 400; }
+
+/* ── Receipt separator ── */
+.receipt-header { text-align: center; border: 2px dashed var(--outline); border-radius: var(--radius-sm); padding: var(--space-lg); margin-bottom: var(--space-md); background: var(--surface); }
+.receipt-header .number { font-family: var(--font-mono); font-size: 18px; font-weight: 700; color: var(--on-surface); }
+.receipt-header .status { margin-top: var(--space-xs); }
+
+/* ── Animations ── */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.fade-in { animation: fadeIn 0.2s var(--easing-standard); }
+
+/* ── Snackbar ── */
+.snackbar { position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: var(--primary-dark); color: var(--on-primary); padding: 12px 24px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; z-index: 100; display: none; max-width: 380px; text-align: center; box-shadow: var(--shadow-md); }
+.snackbar.show { display: block; animation: fadeIn 0.2s; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="snackbar" class="snackbar"></div>
+
+<script>
+// ============================================================
+// LUCIDE SVG ICONS
+// ============================================================
+const ICONS = {
+  grid: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>',
+  package: '<svg viewBox="0 0 24 24"><line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>',
+  truck: '<svg viewBox="0 0 24 24"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18h2"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>',
+  fileText: '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>',
+  menu: '<svg viewBox="0 0 24 24"><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="18" x2="20" y2="18"/></svg>',
+  chevronLeft: '<svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>',
+  chevronRight: '<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>',
+  arrowRight: '<svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
+  checkCircle: '<svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  alertTriangle: '<svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  lock: '<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+  search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+  users: '<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  user: '<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  cylinder: '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
+  clipboard: '<svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>',
+  activity: '<svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+  refreshCw: '<svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>',
+  wifi: '<svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>',
+  wifiOff: '<svg viewBox="0 0 24 24"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.56 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>',
+  logOut: '<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+  share: '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
+  plus: '<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  edit: '<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+  cloudOff: '<svg viewBox="0 0 24 24"><path d="M22.61 16.95A5 5 0 0 0 18 10h-1.26a8 8 0 0 0-7.05-6M5 5a8 8 0 0 0 4 15h9a5 5 0 0 0 1.7-.3"/><line x1="1" y1="1" x2="23" y2="23"/></svg>',
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  delete: '<svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+  circle: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>',
+  penTool: '<svg viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>',
+};
+
+function icon(name, cls) {
+  return `<span class="icon ${cls||''}">${ICONS[name]||''}</span>`;
+}
+
+// ============================================================
+// STATE
+// ============================================================
+let SCHEMA = null;
+let state = {
+  screen: 'login',
+  prevScreen: null,
+  user: null,
+  online: true,
+  stock: {},
+  movements: [],
+  transactions: [],
+  receipts: [],
+  auditLogs: [],
+  syncPending: 3,
+  draft: null,
+  draftStep: 1,
+};
+
+// ============================================================
+// SCHEMA LOADER
+// ============================================================
+async function loadSchema() {
+  try {
+    const resp = await fetch('../shared/app-schema.json');
+    SCHEMA = await resp.json();
+  } catch(e) {
+    console.warn('Could not load schema, using embedded defaults');
+    SCHEMA = buildFallbackSchema();
+  }
+  initSeedData();
+  render();
+}
+
+function buildFallbackSchema() {
+  return {
+    appName: "LPG Inventory", version: "1.0.0",
+    enums: {
+      TankStatus: { values: ["FILLED","EMPTY","FOR_REFILL","DAMAGED","FOR_RETURN"], colors: { FILLED:"#2E7D32", EMPTY:"#E65100", FOR_REFILL:"#1565C0", DAMAGED:"#C62828", FOR_RETURN:"#616161" }, labels: { FILLED:"Filled", EMPTY:"Empty", FOR_REFILL:"For Refill", DAMAGED:"Damaged", FOR_RETURN:"For Return" } },
+      TransactionStatus: { values: ["DRAFT","PENDING_SIGNATURE","FINALIZED","VOIDED"], colors: { DRAFT:"#F57F17", PENDING_SIGNATURE:"#E65100", FINALIZED:"#2E7D32", VOIDED:"#C62828" }, labels: { DRAFT:"Draft", PENDING_SIGNATURE:"Pending Signature", FINALIZED:"Finalized", VOIDED:"Voided" } },
+      UserRole: { values: ["OWNER","ADMIN","STORE_MANAGER","STAFF","DRIVER"], labels: { OWNER:"Owner", ADMIN:"Admin", STORE_MANAGER:"Store Manager", STAFF:"Staff", DRIVER:"Driver" } }
+    },
+    seedData: {
+      tankTypes: [
+        { id:"tt-11kg-petron", name:"11kg Petron LPG", weight_kg:11, brand:"Petron Gasul" },
+        { id:"tt-22kg-petron", name:"22kg Petron LPG", weight_kg:22, brand:"Petron Gasul" },
+        { id:"tt-50kg-petron", name:"50kg Petron LPG", weight_kg:50, brand:"Petron Gasul" },
+        { id:"tt-11kg-solane", name:"11kg Solane LPG", weight_kg:11, brand:"Solane" }
+      ],
+      customers: [
+        { id:"c-001", name:"Mang Tomas Delivery Services", contact_number:"09171234567", address:"Rizal St., QC" },
+        { id:"c-002", name:"JR Gas Express", contact_number:"09189876543", address:"Mabini Ave., Caloocan" },
+        { id:"c-003", name:"Ate Nena Sari-sari & LPG", contact_number:"09201112233", address:"Bonifacio Rd., Marikina" }
+      ],
+      trucks: [
+        { id:"trk-001", customer_id:"c-001", plate_number:"ABC-1234", description:"White Isuzu Elf" },
+        { id:"trk-002", customer_id:"c-001", plate_number:"DEF-5678", description:"Blue Mitsubishi Canter" },
+        { id:"trk-003", customer_id:"c-002", plate_number:"XYZ-9012", description:"Red Toyota Dyna" }
+      ],
+      users: [
+        { id:"u-001", username:"owner_boss", display_name:"Ricardo Lim", role:"OWNER" },
+        { id:"u-002", username:"manager_juan", display_name:"Juan Dela Cruz", role:"STORE_MANAGER" },
+        { id:"u-003", username:"staff_maria", display_name:"Maria Santos", role:"STAFF" },
+        { id:"u-004", username:"driver_pedro", display_name:"Pedro Reyes", role:"DRIVER" }
+      ],
+      initialStock: [
+        { tank_type_id:"tt-11kg-petron", FILLED:120, EMPTY:45, FOR_REFILL:30, DAMAGED:3 },
+        { tank_type_id:"tt-22kg-petron", FILLED:60, EMPTY:20, FOR_REFILL:15, DAMAGED:1 },
+        { tank_type_id:"tt-50kg-petron", FILLED:18, EMPTY:7, FOR_REFILL:5, DAMAGED:0 },
+        { tank_type_id:"tt-11kg-solane", FILLED:35, EMPTY:12, FOR_REFILL:8, DAMAGED:0 }
+      ]
+    },
+    waiverTemplate: "I, the undersigned, certify that the items listed in receipt {receipt_number} ({total_items} tank(s)) have been physically counted and loaded. This receipt cannot be modified after submission."
+  };
+}
+
+function initSeedData() {
+  const sd = SCHEMA.seedData;
+  state.stock = {};
+  sd.initialStock.forEach(s => {
+    state.stock[s.tank_type_id] = { FILLED: s.FILLED||0, EMPTY: s.EMPTY||0, FOR_REFILL: s.FOR_REFILL||0, DAMAGED: s.DAMAGED||0, FOR_RETURN: 0 };
+  });
+  const now = new Date().toISOString();
+  state.transactions = [
+    { id:'txn-001', receipt_number:'OUT-20260326-0001', customer_id:'c-001', truck_id:'trk-001', status:'FINALIZED', notes:'Regular weekly delivery for Mang Tomas. 20x 11kg filled + 10x 22kg filled.', total_items:30, created_by:'u-002', finalized_at:now, items: [
+      { tank_type_id:'tt-11kg-petron', tank_status:'FILLED', quantity:20, notes:'Household stock' },
+      { tank_type_id:'tt-22kg-petron', tank_status:'FILLED', quantity:10, notes:'Restaurant clients' }
+    ]},
+    { id:'txn-002', receipt_number:'OUT-20260326-0002', customer_id:'c-002', truck_id:'trk-003', status:'DRAFT', notes:'', total_items:0, created_by:'u-002', items: [] }
+  ];
+  state.receipts = [
+    { id:'r-001', receipt_number:'OUT-20260326-0001', transaction_id:'txn-001', customer_name:'Mang Tomas Delivery Services', truck_plate:'ABC-1234', total_items:30, notes:'Regular weekly delivery', created_by_name:'Juan Dela Cruz', finalized_at:now, sync_status:'SYNCED', items_snapshot: [
+      { name:'11kg Petron LPG', status:'FILLED', quantity:20 },
+      { name:'22kg Petron LPG', status:'FILLED', quantity:10 }
+    ]}
+  ];
+  state.movements = [
+    { type:'STOCK_IN', tank:'11kg Petron LPG', status:'FILLED', qty:50, user:'Juan Dela Cruz', time:'06:30 AM', notes:'Delivery from Petron Pandacan depot' },
+    { type:'STOCK_OUT', tank:'11kg Petron LPG', status:'FILLED', qty:20, user:'Juan Dela Cruz', time:'08:15 AM', notes:'OUT-20260326-0001' },
+    { type:'STOCK_OUT', tank:'22kg Petron LPG', status:'FILLED', qty:10, user:'Juan Dela Cruz', time:'08:15 AM', notes:'OUT-20260326-0001' },
+    { type:'DAMAGE_OUT', tank:'22kg Petron LPG', status:'DAMAGED', qty:1, user:'Maria Santos', time:'09:00 AM', notes:'Valve leak found during inspection' }
+  ];
+  state.auditLogs = [
+    { action:'LOGIN', user:'Juan Dela Cruz', entity:'USER', time:'06:00 AM', device:'Samsung A54' },
+    { action:'STOCK_IN', user:'Juan Dela Cruz', entity:'11kg Petron +50 FILLED', time:'06:30 AM', device:'Samsung A54' },
+    { action:'TRANSACTION_CREATED', user:'Juan Dela Cruz', entity:'OUT-20260326-0001', time:'08:00 AM', device:'Samsung A54' },
+    { action:'TRANSACTION_FINALIZED', user:'Juan Dela Cruz', entity:'OUT-20260326-0001 · 30 items', time:'08:20 AM', device:'Samsung A54' },
+    { action:'DAMAGE_OUT', user:'Maria Santos', entity:'22kg Petron 1x DAMAGED', time:'09:00 AM', device:'Xiaomi Note 12' }
+  ];
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function navigate(screen, data) { state.prevScreen = state.screen; state.screen = screen; if(data) Object.assign(state, data); render(); }
+function back() { if(state.prevScreen) { state.screen = state.prevScreen; state.prevScreen = null; render(); } }
+function getTankType(id) { return SCHEMA.seedData.tankTypes.find(t => t.id === id) || { name: id }; }
+function getCustomer(id) { return SCHEMA.seedData.customers.find(c => c.id === id) || { name: id }; }
+function getTruck(id) { return SCHEMA.seedData.trucks.find(t => t.id === id) || { plate_number: '—' }; }
+function getUser(id) { return SCHEMA.seedData.users.find(u => u.id === id) || { display_name: id }; }
+function uid() { return 'id-' + Math.random().toString(36).substr(2, 9); }
+function now() { return new Date().toISOString(); }
+function timeStr() { return new Date().toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' }); }
+function showSnack(msg) {
+  const el = document.getElementById('snackbar');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+function totalStock(id) { const s = state.stock[id]; if(!s) return 0; return Object.values(s).reduce((a,b)=>a+b,0); }
+function statusColor(s) { return (SCHEMA.enums.TankStatus.colors||{})[s] || '#616161'; }
+function statusBadgeClass(s) { return s.toLowerCase().replace(/ /g,'_'); }
+
+// ============================================================
+// RENDER
+// ============================================================
+function render() {
+  const app = document.getElementById('app');
+  const screens = {
+    login: renderLogin,
+    pin: renderPin,
+    dashboard: renderDashboard,
+    inventory: renderInventory,
+    'tank-detail': renderTankDetail,
+    'stock-in': renderStockIn,
+    'adjust-stock': renderAdjustStock,
+    outgoing: renderOutgoing,
+    'outgoing-flow': renderOutgoingFlow,
+    'txn-detail': renderTxnDetail,
+    receipts: renderReceipts,
+    'receipt-detail': renderReceiptDetail,
+    more: renderMore,
+    audit: renderAudit,
+    sync: renderSyncStatus,
+  };
+  const fn = screens[state.screen] || renderDashboard;
+  app.innerHTML = fn();
+  bindEvents();
+}
+
+// ============================================================
+// SCREENS
+// ============================================================
+function renderLogin() {
+  return `<div class="login-container fade-in">
+    <div class="login-logo">
+      <div style="margin-bottom:12px">${icon('cylinder','icon-lg')}</div>
+      <div class="brand">LPG Inventory</div>
+      <div class="sub">Tank Management System</div>
+    </div>
+    <div class="form-group"><label>Username</label><input class="form-input" id="login-user" value="manager_juan" /></div>
+    <div class="form-group"><label>Password</label><input class="form-input" type="password" id="login-pass" value="password" /></div>
+    <button class="btn btn-primary" onclick="doLogin()">LOG IN</button>
+    <div style="text-align:center;margin-top:12px;font-size:14px"><label><input type="checkbox" checked /> Remember me on this device</label></div>
+    ${!state.online ? `<div class="warning-banner" style="margin-top:16px">${icon('cloudOff','icon-sm')} No internet. Offline login using cached credentials.</div>` : ''}
+    <div style="text-align:center;margin-top:24px;font-size:12px;color:var(--on-surface-variant)">v${SCHEMA.version} · Device: samsung-a54-001</div>
+  </div>`;
+}
+
+function renderPin() {
+  return `<div class="login-container fade-in" style="text-align:center">
+    <div class="login-logo">
+      <div class="brand">LPG Inventory</div>
+    </div>
+    <div style="font-size:16px;font-weight:500;margin-bottom:8px">Welcome back, ${state.user?.display_name || 'User'}</div>
+    <div class="pin-dots"><div class="pin-dot ${state.pinDigits>=1?'filled':''}"></div><div class="pin-dot ${state.pinDigits>=2?'filled':''}"></div><div class="pin-dot ${state.pinDigits>=3?'filled':''}"></div><div class="pin-dot ${state.pinDigits>=4?'filled':''}"></div></div>
+    <div style="font-size:14px;color:var(--on-surface-variant);margin-bottom:16px">Enter your 4-digit PIN</div>
+    <div class="pin-pad">
+      ${[1,2,3,4,5,6,7,8,9,'','0','del'].map(k => k==='' ? '<button class="pin-key empty"></button>' : k==='del' ? `<button class="pin-key" onclick="pinKey('del')">${icon('delete','icon-sm')}</button>` : `<button class="pin-key" onclick="pinKey('${k}')">${k}</button>`).join('')}
+    </div>
+    <div style="margin-top:16px"><a href="#" onclick="navigate('login');return false" style="color:var(--primary);font-size:14px;font-weight:500;text-decoration:none">Use password instead</a></div>
+  </div>`;
+}
+
+function renderDashboard() {
+  const todayIn = state.movements.filter(m => m.type==='STOCK_IN').reduce((a,m)=>a+m.qty,0);
+  const todayOut = state.movements.filter(m => m.type==='STOCK_OUT').reduce((a,m)=>a+m.qty,0);
+  const finCount = state.transactions.filter(t=>t.status==='FINALIZED').length;
+  const draftCount = state.transactions.filter(t=>t.status==='DRAFT').length;
+
+  return `${topbar('Dashboard', false)}
+    <div class="offline-banner ${state.online?'':'show'}">${icon('cloudOff','icon-sm')} Working offline — changes will sync when connected</div>
+    <div class="content fade-in">
+      <div class="card" style="display:flex;align-items:center;gap:8px;padding:10px 16px">
+        <span class="sync-dot ${state.online?'online':'offline'}"></span>
+        <span style="font-size:13px;font-weight:500">${state.online?'Online':'Offline'}</span>
+        <span style="margin-left:auto;font-size:13px;font-weight:500;color:var(--sync-pending)">${state.syncPending} pending</span>
+      </div>
+      <div class="section-header">Today's Summary</div>
+      <div class="summary-grid">
+        <div class="summary-card"><div class="value" style="color:var(--filled)">+${todayIn}</div><div class="label">Stock In</div></div>
+        <div class="summary-card"><div class="value" style="color:var(--empty)">-${todayOut}</div><div class="label">Stock Out</div></div>
+        <div class="summary-card"><div class="value" style="color:var(--finalized)">${finCount}</div><div class="label">Receipts Today</div></div>
+        <div class="summary-card"><div class="value" style="color:var(--draft)">${draftCount}</div><div class="label">Open Drafts</div></div>
+      </div>
+      <div class="section-header">Quick Stock Overview</div>
+      ${SCHEMA.seedData.tankTypes.map(t => {
+        const s = state.stock[t.id] || {};
+        return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px">
+          <div style="font-weight:600;font-size:15px">${t.name}</div>
+          <div style="display:flex;gap:12px;font-size:14px;font-family:var(--font-mono);font-weight:600">
+            <span style="color:var(--filled)">${s.FILLED||0} F</span>
+            <span style="color:var(--empty)">${s.EMPTY||0} E</span>
+          </div>
+        </div>`;
+      }).join('')}
+      <div class="section-header">Recent Activity</div>
+      ${state.movements.slice(0,4).map(m => `<div class="movement-row">
+        <div class="time">${m.time}</div>
+        <div class="desc"><span class="badge ${m.type==='STOCK_IN'?'filled':m.type==='STOCK_OUT'?'empty':'damaged'}" style="font-size:11px">${m.type}</span> · ${m.tank} · ${m.qty}</div>
+        <div class="user">by ${m.user}</div>
+      </div>`).join('')}
+    </div>${bottomNav('dashboard')}`;
+}
+
+function renderInventory() {
+  return `${topbar('Inventory', false)}
+    <div class="content fade-in">
+      <div class="tabs"><button class="tab-btn active">All</button><button class="tab-btn" onclick="showSnack('Filter applied')">Filled</button><button class="tab-btn" onclick="showSnack('Filter applied')">Empty</button><button class="tab-btn" onclick="showSnack('Filter applied')">Damaged</button></div>
+      ${SCHEMA.seedData.tankTypes.map(t => {
+        const s = state.stock[t.id] || {};
+        return `<div class="card clickable" onclick="navigate('tank-detail',{selectedTank:'${t.id}'})">
+          <div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:15px">${t.name}</strong>${icon('chevronRight','icon-sm')}</div>
+          <div class="buckets">
+            <div class="bucket"><div class="count" style="color:var(--filled)">${s.FILLED||0}</div><div class="label">Filled</div></div>
+            <div class="bucket"><div class="count" style="color:var(--empty)">${s.EMPTY||0}</div><div class="label">Empty</div></div>
+            <div class="bucket"><div class="count" style="color:var(--refill)">${s.FOR_REFILL||0}</div><div class="label">Refill</div></div>
+          </div>
+          <div style="font-size:12px;color:var(--on-surface-variant)">Damaged: ${s.DAMAGED||0} · Total: ${totalStock(t.id)} tanks</div>
+        </div>`;
+      }).join('')}
+      <button class="btn btn-primary" onclick="navigate('stock-in')" style="margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px">${icon('plus','icon-sm')} Stock In</button>
+    </div>${bottomNav('inventory')}`;
+}
+
+function renderTankDetail() {
+  const t = getTankType(state.selectedTank);
+  const s = state.stock[state.selectedTank] || {};
+  const total = totalStock(state.selectedTank);
+  const moves = state.movements.filter(m => m.tank === t.name).slice(0,5);
+  return `${topbar(t.name, true)}
+    <div class="content fade-in">
+      <div class="card"><div style="font-size:13px;color:var(--on-surface-variant)">Brand: ${t.brand||'—'} · Weight: ${t.weight_kg}kg · Total: <strong>${total}</strong> tanks</div></div>
+      <div class="section-header">Status Breakdown</div>
+      ${['FILLED','EMPTY','FOR_REFILL','DAMAGED','FOR_RETURN'].map(st => {
+        const qty = s[st]||0; const pct = total>0 ? (qty/total*100) : 0;
+        return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+          <div style="width:70px;font-size:12px;font-weight:600;color:${statusColor(st)}">${(SCHEMA.enums.TankStatus.labels||{})[st]||st}</div>
+          <div style="flex:1;background:var(--outline-variant);border-radius:4px;height:8px"><div style="width:${pct}%;background:${statusColor(st)};border-radius:4px;height:8px;transition:width 0.3s"></div></div>
+          <div style="width:36px;text-align:right;font-weight:700;font-family:var(--font-mono);font-size:14px">${qty}</div>
+        </div>`;
+      }).join('')}
+      <div class="btn-row" style="margin-top:16px">
+        <button class="btn btn-primary btn-sm" onclick="navigate('stock-in',{preselectedTank:'${state.selectedTank}'})">Stock In</button>
+        <button class="btn btn-outline btn-sm" onclick="navigate('adjust-stock',{preselectedTank:'${state.selectedTank}'})">Adjust</button>
+      </div>
+      <div class="section-header" style="margin-top:20px">Recent Movements</div>
+      ${moves.length ? moves.map(m => `<div class="movement-row">
+        <div class="time">${m.time}</div><div class="desc">${m.type} · ${m.qty} ${m.status}</div><div class="user">by ${m.user} — ${m.notes}</div>
+      </div>`).join('') : '<div style="text-align:center;color:var(--on-surface-variant);padding:16px">No movements yet</div>'}
+    </div>${bottomNav('inventory')}`;
+}
+
+function renderStockIn() {
+  return `${topbar('Stock In', true)}
+    <div class="content fade-in">
+      <div class="form-group"><label>Tank Type <span class="required">*</span></label>
+        <select class="form-input" id="si-type">${SCHEMA.seedData.tankTypes.map(t => `<option value="${t.id}" ${t.id===state.preselectedTank?'selected':''}>${t.name}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Status <span class="required">*</span></label>
+        <select class="form-input" id="si-status"><option value="FILLED" selected>Filled</option><option value="EMPTY">Empty</option></select></div>
+      <div id="si-current" class="form-hint">Current stock: ${state.stock[state.preselectedTank||SCHEMA.seedData.tankTypes[0].id]?.FILLED || 0} FILLED</div>
+      <div class="form-group"><label>Quantity <span class="required">*</span></label><input class="form-input" type="number" id="si-qty" value="0" min="1" /></div>
+      <div class="quick-btns"><span class="quick-btn" onclick="addQty(5)">+5</span><span class="quick-btn" onclick="addQty(10)">+10</span><span class="quick-btn" onclick="addQty(20)">+20</span><span class="quick-btn" onclick="addQty(50)">+50</span></div>
+      <div class="form-group" style="margin-top:16px"><label>Notes</label><textarea class="form-input" id="si-notes" placeholder="e.g., Delivery from Petron Pandacan depot, DR# 2026-0412"></textarea></div>
+      <div class="card" id="si-preview" style="background:var(--primary-container);display:none"><strong>Preview:</strong> <span id="si-preview-text"></span></div>
+      <button class="btn btn-primary" onclick="doStockIn()" style="margin-top:12px">CONFIRM STOCK IN</button>
+    </div>`;
+}
+
+function renderAdjustStock() {
+  return `${topbar('Adjust Stock', true)}
+    <div class="content fade-in">
+      <div class="form-group"><label>Tank Type <span class="required">*</span></label>
+        <select class="form-input" id="adj-type">${SCHEMA.seedData.tankTypes.map(t => `<option value="${t.id}" ${t.id===state.preselectedTank?'selected':''}>${t.name}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Status <span class="required">*</span></label>
+        <select class="form-input" id="adj-status"><option>FILLED</option><option>EMPTY</option><option>FOR_REFILL</option><option>DAMAGED</option></select></div>
+      <div class="form-group"><label>Direction</label>
+        <div style="display:flex;gap:16px;font-size:14px"><label><input type="radio" name="adj-dir" value="increase" checked /> Increase</label><label><input type="radio" name="adj-dir" value="decrease" /> Decrease</label></div></div>
+      <div class="form-group"><label>Quantity <span class="required">*</span></label><input class="form-input" type="number" id="adj-qty" value="0" min="1" /></div>
+      <div class="form-group"><label>Reason (required) <span class="required">*</span></label><textarea class="form-input" id="adj-reason" placeholder="e.g., Physical count found 3 extra empties behind rack"></textarea></div>
+      <button class="btn btn-primary" onclick="doAdjust()">CONFIRM ADJUSTMENT</button>
+    </div>`;
+}
+
+function renderOutgoing() {
+  return `${topbar('Outgoing Transactions', false)}
+    <div class="content fade-in">
+      <div class="tabs"><button class="tab-btn active">All</button><button class="tab-btn">Drafts</button><button class="tab-btn">Finalized</button><button class="tab-btn">Voided</button></div>
+      <div class="section-header">Today, ${new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>
+      ${state.transactions.map(t => {
+        const c = getCustomer(t.customer_id);
+        const tr = t.truck_id ? getTruck(t.truck_id) : null;
+        const statusIcon = t.status==='FINALIZED' ? icon('check','icon-sm') : t.status==='DRAFT' ? icon('circle','icon-sm') : t.status==='VOIDED' ? icon('x','icon-sm') : '';
+        return `<div class="card clickable" onclick="${t.status==='DRAFT' ? `resumeDraft('${t.id}')` : `navigate('txn-detail',{selectedTxn:'${t.id}'})`}">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span class="badge ${t.status.toLowerCase()}">${statusIcon} ${SCHEMA.enums.TransactionStatus.labels[t.status]}</span>
+            <span style="font-size:13px;color:var(--on-surface-variant);display:flex;align-items:center;gap:4px">${t.status==='DRAFT'?'Continue':'View'} ${icon('chevronRight','icon-sm')}</span>
+          </div>
+          <div style="font-weight:600;margin-top:6px;font-family:var(--font-mono);font-size:14px">${t.receipt_number}</div>
+          <div style="font-size:13px;color:var(--on-surface-variant)">${c.name}${tr?' · '+tr.plate_number:''}</div>
+          <div style="font-size:13px;color:var(--on-surface-variant)">${t.total_items} items</div>
+        </div>`;
+      }).join('')}
+      <button class="btn btn-primary" onclick="startNewOutgoing()" style="margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px">${icon('plus','icon-sm')} New Outgoing</button>
+    </div>${bottomNav('outgoing')}`;
+}
+
+function renderOutgoingFlow() {
+  const d = state.draft;
+  const step = state.draftStep;
+  const stepFns = [null, renderFlowStep1, renderFlowStep2, renderFlowStep3, renderFlowStep4, renderFlowStep5, renderFlowStep6, renderFlowReceipt];
+  return (stepFns[step] || renderFlowStep1)();
+}
+
+function renderFlowStep1() {
+  const d = state.draft;
+  return `${topbar('New Outgoing', true, ()=>navigate('outgoing'))}
+    <div class="content fade-in">
+      ${stepper(1)}
+      <div class="section-header">Select Customer</div>
+      <div style="position:relative;margin-bottom:12px"><span class="icon" style="position:absolute;left:12px;top:12px;color:var(--on-surface-variant)">${ICONS.search}</span><input class="form-input" placeholder="Search customer..." style="padding-left:40px" /></div>
+      ${SCHEMA.seedData.customers.map(c => {
+        const trucks = SCHEMA.seedData.trucks.filter(t=>t.customer_id===c.id);
+        return `<div class="list-item" onclick="selectCustomer('${c.id}')">
+          <div class="radio ${d.customer_id===c.id?'selected':''}"></div>
+          <div class="info"><div class="primary">${c.name}</div><div class="secondary">${c.contact_number||''} · ${c.address||''}</div>
+          ${trucks.length?`<div class="secondary" style="display:flex;align-items:center;gap:4px">${icon('truck','icon-sm')} ${trucks.map(t=>t.plate_number).join(', ')}</div>`:''}</div>
+        </div>`;
+      }).join('')}
+      ${d.customer_id ? (() => {
+        const trucks = SCHEMA.seedData.trucks.filter(t=>t.customer_id===d.customer_id);
+        return trucks.length ? `<div class="section-header" style="margin-top:16px">Select Truck</div>
+          ${trucks.map(t => `<div class="list-item" onclick="selectTruck('${t.id}')">
+            <div class="radio ${d.truck_id===t.id?'selected':''}"></div>
+            <div class="info"><div class="primary">${t.plate_number}</div><div class="secondary">${t.description||''}</div></div>
+          </div>`).join('')}
+          <div class="list-item" onclick="selectTruck(null)"><div class="radio ${!d.truck_id?'selected':''}"></div><div class="info"><div class="secondary">Skip — no truck</div></div></div>` : '';
+      })() : ''}
+      <button class="btn btn-primary" style="margin-top:16px;display:flex;align-items:center;justify-content:center;gap:6px" ${!d.customer_id?'disabled':''} onclick="state.draftStep=2;render()">NEXT ${icon('arrowRight','icon-sm')}</button>
+    </div>`;
+}
+
+function renderFlowStep2() {
+  const d = state.draft;
+  const c = getCustomer(d.customer_id);
+  return `${topbar('New Outgoing', true, ()=>{state.draftStep=1;render();})}
+    <div class="content fade-in">
+      ${stepper(2)}
+      <div style="font-size:13px;color:var(--on-surface-variant);margin-bottom:12px">Customer: ${c.name}</div>
+      ${d.items.length ? `<div class="section-header">Added Items</div>
+        ${d.items.map((item,i) => `<div class="item-chip">
+          <div><strong>${getTankType(item.tank_type_id).name}</strong> · ${item.tank_status}<br><span style="font-size:13px">Qty: ${item.quantity}</span></div>
+          <span class="remove" onclick="removeDraftItem(${i})">${icon('x','icon-sm')}</span>
+        </div>`).join('')}
+        <div style="font-weight:600;margin-bottom:16px;font-family:var(--font-mono)">Total: ${d.items.reduce((a,i)=>a+i.quantity,0)} tanks</div>` : ''}
+      <div class="section-header">Add Item</div>
+      <div class="form-group"><label>Tank Type</label><select class="form-input" id="item-type">${SCHEMA.seedData.tankTypes.map(t=>`<option value="${t.id}">${t.name}</option>`).join('')}</select></div>
+      <div style="display:flex;gap:12px">
+        <div class="form-group" style="flex:1"><label>Status</label><select class="form-input" id="item-status"><option>FILLED</option><option>EMPTY</option></select></div>
+        <div class="form-group" style="flex:1"><label>Quantity</label><input class="form-input" type="number" id="item-qty" value="0" min="1" /></div>
+      </div>
+      <div class="quick-btns"><span class="quick-btn" onclick="document.getElementById('item-qty').value=parseInt(document.getElementById('item-qty').value||0)+5">+5</span><span class="quick-btn" onclick="document.getElementById('item-qty').value=parseInt(document.getElementById('item-qty').value||0)+10">+10</span><span class="quick-btn" onclick="document.getElementById('item-qty').value=parseInt(document.getElementById('item-qty').value||0)+20">+20</span></div>
+      <button class="btn btn-outline" onclick="addDraftItem()" style="margin-top:12px;display:flex;align-items:center;justify-content:center;gap:6px">${icon('plus','icon-sm')} Add to List</button>
+      <div class="btn-row" style="margin-top:20px">
+        <button class="btn btn-ghost" onclick="state.draftStep=1;render()">${icon('chevronLeft','icon-sm')} BACK</button>
+        <button class="btn btn-primary" ${d.items.length===0?'disabled':''} onclick="state.draftStep=3;render()">NEXT ${icon('arrowRight','icon-sm')}</button>
+      </div>
+    </div>`;
+}
+
+function renderFlowStep3() {
+  const d = state.draft;
+  return `${topbar('New Outgoing', true, ()=>{state.draftStep=2;render();})}
+    <div class="content fade-in">
+      ${stepper(3)}
+      <div style="font-size:13px;color:var(--on-surface-variant);margin-bottom:4px">Customer: ${getCustomer(d.customer_id).name} · Items: ${d.items.reduce((a,i)=>a+i.quantity,0)} tanks</div>
+      <div class="form-group" style="margin-top:12px"><label>Notes / Remarks (required) <span class="required">*</span></label><textarea class="form-input" id="flow-notes" rows="5" placeholder="Describe the transaction...">${d.notes||''}</textarea></div>
+      <div style="font-size:12px;color:var(--on-surface-variant)">Quick templates:</div>
+      <div class="quick-btns" style="margin-top:4px"><span class="quick-btn" onclick="document.getElementById('flow-notes').value='Regular weekly delivery. Driver confirmed count at loading dock.'">Regular delivery</span><span class="quick-btn" onclick="document.getElementById('flow-notes').value='Emergency order — client requested immediate supply.'">Emergency</span></div>
+      <div class="btn-row" style="margin-top:20px">
+        <button class="btn btn-ghost" onclick="state.draftStep=2;render()">${icon('chevronLeft','icon-sm')} BACK</button>
+        <button class="btn btn-primary" onclick="saveNotes()">NEXT ${icon('arrowRight','icon-sm')}</button>
+      </div>
+    </div>`;
+}
+
+function renderFlowStep4() {
+  const d = state.draft;
+  const c = getCustomer(d.customer_id);
+  const tr = d.truck_id ? getTruck(d.truck_id) : null;
+  return `${topbar('New Outgoing', true, ()=>{state.draftStep=3;render();})}
+    <div class="content fade-in">
+      ${stepper(4)}
+      <div class="receipt-header"><div class="number">${d.receipt_number}</div><div style="font-size:13px;color:var(--on-surface-variant)">${new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</div></div>
+      <div class="section-header">Customer <span style="float:right;color:var(--primary);cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px" onclick="state.draftStep=1;render()">${icon('edit','icon-sm')} Edit</span></div>
+      <div class="card"><strong>${c.name}</strong>${tr?`<br><span style="font-size:13px;color:var(--on-surface-variant)">Truck: ${tr.plate_number} — ${tr.description||''}</span>`:''}</div>
+      <div class="section-header">Items <span style="float:right;color:var(--primary);cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px" onclick="state.draftStep=2;render()">${icon('edit','icon-sm')} Edit</span></div>
+      <table class="review-table"><tr><th>#</th><th>Item</th><th>Qty</th></tr>
+        ${d.items.map((item,i) => `<tr><td>${i+1}</td><td>${getTankType(item.tank_type_id).name}<br><span style="font-size:12px;color:var(--on-surface-variant)">${item.tank_status}</span></td><td style="font-family:var(--font-mono);font-weight:600">${item.quantity}</td></tr>`).join('')}
+        <tr class="total"><td></td><td>TOTAL</td><td>${d.items.reduce((a,i)=>a+i.quantity,0)}</td></tr>
+      </table>
+      <div class="section-header" style="margin-top:12px">Notes <span style="float:right;color:var(--primary);cursor:pointer;font-size:12px;display:flex;align-items:center;gap:4px" onclick="state.draftStep=3;render()">${icon('edit','icon-sm')} Edit</span></div>
+      <div class="card" style="font-size:14px">${d.notes}</div>
+      <div style="font-size:13px;color:var(--on-surface-variant);margin:8px 0">Prepared by: ${state.user.display_name} (${SCHEMA.enums.UserRole.labels[state.user.role]})</div>
+      <div class="warning-banner">${icon('alertTriangle','icon-sm')} After signing, this record <strong>cannot be edited or deleted</strong>.</div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="state.draftStep=3;render()">${icon('chevronLeft','icon-sm')} BACK</button>
+        <button class="btn btn-primary" onclick="state.draftStep=5;render()">PROCEED TO SIGNATURE ${icon('arrowRight','icon-sm')}</button>
+      </div>
+    </div>`;
+}
+
+function renderFlowStep5() {
+  const d = state.draft;
+  const totalItems = d.items.reduce((a,i)=>a+i.quantity,0);
+  const waiver = (SCHEMA.waiverTemplate||'').replace('{receipt_number}',d.receipt_number).replace('{total_items}',totalItems);
+  return `${topbar('New Outgoing', true, ()=>{state.draftStep=4;render();})}
+    <div class="content fade-in">
+      ${stepper(5)}
+      <div class="section-header">Digital Waiver</div>
+      <div class="card" style="font-size:13px;line-height:1.6">${waiver}</div>
+      <div class="form-group"><label>Signer Name <span class="required">*</span></label><input class="form-input" id="signer-name" value="${state.user.display_name}" /></div>
+      <div class="form-group"><label>Signing As</label>
+        <div style="display:flex;gap:16px;font-size:14px"><label><input type="radio" name="signer-role" value="STORE_MANAGER" checked /> Store Manager</label><label><input type="radio" name="signer-role" value="DRIVER" /> Driver</label><label><input type="radio" name="signer-role" value="CUSTOMER" /> Customer</label></div></div>
+      <div class="section-header">Sign Below</div>
+      <canvas class="sig-canvas" id="sig-canvas" width="380" height="150"></canvas>
+      <div style="text-align:center;margin-top:4px"><a href="#" onclick="clearSig();return false" style="color:var(--primary);font-size:13px;font-weight:500;text-decoration:none">Clear Signature</a></div>
+      <div class="checkbox-row" onclick="toggleCheck(this)"><div class="checkbox" id="waiver-check">${icon('check','icon-sm')}</div><span style="font-size:14px">I agree to the waiver above</span></div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" onclick="state.draftStep=4;render()">${icon('chevronLeft','icon-sm')} BACK</button>
+        <button class="btn btn-primary" onclick="state.draftStep=6;render()">NEXT ${icon('arrowRight','icon-sm')}</button>
+      </div>
+    </div>`;
+}
+
+function renderFlowStep6() {
+  const d = state.draft;
+  const totalItems = d.items.reduce((a,i)=>a+i.quantity,0);
+  return `${topbar('New Outgoing', true, ()=>{state.draftStep=5;render();})}
+    <div class="content fade-in">
+      ${stepper(6)}
+      <div class="danger-banner" style="margin-top:8px;padding:20px">
+        <div style="text-align:center;margin-bottom:8px">${icon('alertTriangle','icon-lg')}</div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:8px;text-align:center">FINAL CONFIRMATION</div>
+        <div style="text-align:center">This action <strong>CANNOT be undone</strong>. The receipt will be locked and cannot be edited or deleted.</div>
+        <div style="margin-top:12px;text-align:left;font-size:13px">
+          <div>Receipt: <strong style="font-family:var(--font-mono)">${d.receipt_number}</strong></div>
+          <div>Customer: <strong>${getCustomer(d.customer_id).name}</strong></div>
+          <div>Items: <strong>${totalItems} tanks</strong></div>
+          <div>Signed by: <strong>${state.user.display_name}</strong></div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="finalizeTransaction()" style="margin-top:16px;padding:18px;font-size:18px;display:flex;align-items:center;justify-content:center;gap:8px">${icon('check')} SUBMIT & FINALIZE</button>
+      <button class="btn btn-ghost" onclick="state.draftStep=5;render()" style="margin-top:8px">${icon('chevronLeft','icon-sm')} GO BACK</button>
+      <button class="btn btn-ghost" onclick="saveDraftAndExit()" style="margin-top:4px;color:var(--on-surface-variant)">Save as Draft (close)</button>
+    </div>`;
+}
+
+function renderFlowReceipt() {
+  const d = state.draft;
+  const c = getCustomer(d.customer_id);
+  const tr = d.truck_id ? getTruck(d.truck_id) : null;
+  const totalItems = d.items.reduce((a,i)=>a+i.quantity,0);
+  return `${topbar('Receipt Confirmed', false)}
+    <div class="content fade-in">
+      <div class="success-icon" style="color:var(--finalized)">${icon('checkCircle','icon-lg')}</div>
+      <div class="success-text">Transaction Finalized</div>
+      <div class="success-sub">Receipt has been locked and cannot be modified.</div>
+      <div class="receipt-header">
+        <div class="number">${d.receipt_number}</div>
+        <div class="status"><span class="badge finalized">${icon('lock','icon-sm')} FINALIZED</span></div>
+      </div>
+      <div class="section-header">Customer</div>
+      <div class="card"><strong>${c.name}</strong>${tr?`<br><span style="font-size:13px;color:var(--on-surface-variant)">Truck: ${tr.plate_number}</span>`:''}</div>
+      <div class="section-header">Items</div>
+      <table class="review-table"><tr><th>#</th><th>Item</th><th>Qty</th></tr>
+        ${d.items.map((item,i) => `<tr><td>${i+1}</td><td>${getTankType(item.tank_type_id).name} · ${item.tank_status}</td><td style="font-family:var(--font-mono);font-weight:600">${item.quantity}</td></tr>`).join('')}
+        <tr class="total"><td></td><td>TOTAL</td><td>${totalItems}</td></tr>
+      </table>
+      <div class="section-header">Notes</div>
+      <div class="card" style="font-size:14px">${d.notes}</div>
+      <div style="font-size:13px;color:var(--on-surface-variant);margin:8px 0">Signed by: ${state.user.display_name} · ${timeStr()}</div>
+      <div class="card" style="text-align:center;font-size:13px;font-weight:500;color:var(--sync-pending);display:flex;align-items:center;justify-content:center;gap:6px">${icon('clock','icon-sm')} Pending upload</div>
+      <div class="locked-banner">${icon('lock','icon-sm')} This record is locked and cannot be modified.</div>
+      <div class="btn-row">
+        <button class="btn btn-outline" onclick="showSnack('Share feature coming soon')" style="display:flex;align-items:center;justify-content:center;gap:6px">${icon('share','icon-sm')} Share</button>
+        <button class="btn btn-primary" onclick="startNewOutgoing()" style="display:flex;align-items:center;justify-content:center;gap:6px">${icon('plus','icon-sm')} New Outgoing</button>
+      </div>
+      <button class="btn btn-ghost" onclick="navigate('outgoing')" style="margin-top:8px">${icon('chevronLeft','icon-sm')} Back to Transactions</button>
+    </div>${bottomNav('outgoing')}`;
+}
+
+function renderTxnDetail() {
+  const t = state.transactions.find(x => x.id === state.selectedTxn);
+  if(!t) return renderOutgoing();
+  const c = getCustomer(t.customer_id);
+  const tr = t.truck_id ? getTruck(t.truck_id) : null;
+  const isLocked = t.status === 'FINALIZED' || t.status === 'VOIDED';
+  const isAdmin = state.user.role === 'OWNER' || state.user.role === 'ADMIN';
+  return `${topbar('Transaction Detail', true, ()=>navigate('outgoing'))}
+    <div class="content fade-in">
+      <div class="receipt-header">
+        <div class="number">${t.receipt_number}</div>
+        <div class="status"><span class="badge ${t.status.toLowerCase()}">${t.status==='FINALIZED'?icon('lock','icon-sm')+' ':''} ${t.status}</span></div>
+      </div>
+      <div class="section-header">Customer</div>
+      <div class="card"><strong>${c.name}</strong>${tr?`<br><span style="font-size:13px;color:var(--on-surface-variant)">Truck: ${tr.plate_number} — ${tr.description||''}</span>`:''}<br><span style="font-size:13px;color:var(--on-surface-variant)">${c.contact_number||''}</span></div>
+      <div class="section-header">Items</div>
+      ${t.items.map((item,i) => `<div class="item-chip"><div>${i+1}. ${getTankType(item.tank_type_id).name} · ${item.tank_status} · <strong>x${item.quantity}</strong></div></div>`).join('')}
+      <div style="font-weight:600;margin-bottom:8px;font-family:var(--font-mono)">Total: ${t.total_items} tanks</div>
+      ${t.notes ? `<div class="section-header">Notes</div><div class="card" style="font-size:14px">${t.notes}</div>` : ''}
+      ${isLocked ? `<div class="locked-banner">${icon('lock','icon-sm')} This record is locked. It cannot be edited or deleted.</div>` : ''}
+      ${isLocked && isAdmin && t.status==='FINALIZED' ? `<div class="section-header">Admin Actions</div><button class="btn btn-danger" onclick="showSnack('Reversal dialog would open here')">Reverse This Transaction</button>` : ''}
+    </div>${bottomNav('outgoing')}`;
+}
+
+function renderReceipts() {
+  return `${topbar('Receipt Logs', false)}
+    <div class="content fade-in">
+      <div style="position:relative;margin-bottom:16px"><span class="icon" style="position:absolute;left:12px;top:12px;color:var(--on-surface-variant)">${ICONS.search}</span><input class="form-input" placeholder="Search receipt # or customer..." style="padding-left:40px" /></div>
+      ${state.receipts.length ? state.receipts.map(r => `<div class="card clickable" onclick="navigate('receipt-detail',{selectedReceipt:'${r.id}'})">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-weight:600;font-family:var(--font-mono);font-size:14px">${r.receipt_number}</span>
+          ${icon('lock','icon-sm')}
+        </div>
+        <div style="font-size:14px;margin-top:4px;font-weight:500">${r.customer_name}</div>
+        <div style="font-size:13px;color:var(--on-surface-variant)">${r.total_items} tanks · ${r.created_by_name}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+          <span class="badge ${r.sync_status.toLowerCase()}" style="font-size:11px">${r.sync_status==='SYNCED'?icon('check','icon-sm')+' Synced':icon('clock','icon-sm')+' Pending'}</span>
+          ${icon('chevronRight','icon-sm')}
+        </div>
+      </div>`).join('') : '<div style="text-align:center;padding:32px;color:var(--on-surface-variant)">No receipts yet. Finalize an outgoing transaction to create one.</div>'}
+      <div style="text-align:center;font-size:12px;color:var(--on-surface-variant);margin-top:8px;display:flex;align-items:center;justify-content:center;gap:4px">${icon('lock','icon-sm')} All receipts are read-only and cannot be modified.</div>
+    </div>${bottomNav('receipts')}`;
+}
+
+function renderReceiptDetail() {
+  const r = state.receipts.find(x => x.id === state.selectedReceipt);
+  if(!r) return renderReceipts();
+  return `${topbar('Receipt Detail', true, ()=>navigate('receipts'))}
+    <div class="content fade-in">
+      <div class="receipt-header"><div class="number">${r.receipt_number}</div><div class="status"><span class="badge finalized">${icon('lock','icon-sm')} FINALIZED</span></div><div style="font-size:13px;color:var(--on-surface-variant);margin-top:4px">${new Date(r.finalized_at).toLocaleString()}</div></div>
+      <div class="section-header">Customer</div>
+      <div class="card"><strong>${r.customer_name}</strong>${r.truck_plate?`<br><span style="font-size:13px;color:var(--on-surface-variant)">Truck: ${r.truck_plate}</span>`:''}</div>
+      <div class="section-header">Items (frozen snapshot)</div>
+      <table class="review-table"><tr><th>#</th><th>Item</th><th>Qty</th></tr>
+        ${r.items_snapshot.map((item,i) => `<tr><td>${i+1}</td><td>${item.name} · ${item.status}</td><td style="font-family:var(--font-mono);font-weight:600">${item.quantity}</td></tr>`).join('')}
+        <tr class="total"><td></td><td>TOTAL</td><td>${r.total_items}</td></tr>
+      </table>
+      ${r.notes ? `<div class="section-header">Notes</div><div class="card" style="font-size:14px">${r.notes}</div>` : ''}
+      <div class="section-header">Signature</div>
+      <div class="card" style="text-align:center;color:var(--on-surface-variant);display:flex;flex-direction:column;align-items:center;gap:4px">${icon('penTool')} <span style="font-size:13px;font-style:italic">Signature stored in signature_records</span><span style="font-size:13px">Signed by: ${r.created_by_name}</span></div>
+      <div style="font-size:12px;color:var(--on-surface-variant);margin:8px 0">Device: samsung-a54-001 · Sync: ${r.sync_status}</div>
+      <div class="locked-banner">${icon('lock','icon-sm')} This receipt is permanently immutable. No update or delete operations exist.</div>
+      <button class="btn btn-outline" onclick="showSnack('Share feature coming soon')" style="display:flex;align-items:center;justify-content:center;gap:6px">${icon('share','icon-sm')} Share Receipt</button>
+    </div>${bottomNav('receipts')}`;
+}
+
+function renderMore() {
+  const u = state.user;
+  const isAdmin = u.role === 'OWNER' || u.role === 'ADMIN';
+  return `${topbar('More', false)}
+    <div class="content fade-in">
+      <div class="profile-card">
+        <div class="profile-avatar">${u.display_name.charAt(0)}</div>
+        <div><div style="font-weight:600">${u.display_name}</div><div style="font-size:13px;color:var(--on-surface-variant)">${SCHEMA.enums.UserRole.labels[u.role]}</div></div>
+      </div>
+      <div class="section-header">Management</div>
+      <div class="menu-item" onclick="showSnack('Customer management screen')"><span class="mi-icon">${icon('users')}</span>Customers<span class="chevron">${icon('chevronRight','icon-sm')}</span></div>
+      ${isAdmin ? `<div class="menu-item" onclick="showSnack('Tank type management')"><span class="mi-icon">${icon('cylinder')}</span>Tank Types<span class="chevron">${icon('chevronRight','icon-sm')}</span></div>
+      <div class="menu-item" onclick="showSnack('User management')"><span class="mi-icon">${icon('user')}</span>User Management<span class="chevron">${icon('chevronRight','icon-sm')}</span></div>` : ''}
+      <div class="section-header">History & Audit</div>
+      <div class="menu-item" onclick="showSnack('Movement history')"><span class="mi-icon">${icon('clipboard')}</span>Movement History<span class="chevron">${icon('chevronRight','icon-sm')}</span></div>
+      ${isAdmin ? `<div class="menu-item" onclick="navigate('audit')"><span class="mi-icon">${icon('activity')}</span>Audit Log<span class="chevron">${icon('chevronRight','icon-sm')}</span></div>` : ''}
+      <div class="section-header">System</div>
+      <div class="menu-item" onclick="navigate('sync')"><span class="mi-icon">${icon('refreshCw')}</span>Sync Status<span class="desc" style="margin-left:4px">${state.syncPending} pending</span><span class="chevron">${icon('chevronRight','icon-sm')}</span></div>
+      <div class="menu-item" onclick="state.online=!state.online;render();showSnack(state.online?'Now online':'Now offline')"><span class="mi-icon">${state.online?icon('wifi'):icon('wifiOff')}</span>Toggle Online/Offline<span class="chevron">${icon('chevronRight','icon-sm')}</span></div>
+      <div class="menu-item" onclick="navigate('login')"><span class="mi-icon">${icon('logOut')}</span>Log Out<span class="chevron">${icon('chevronRight','icon-sm')}</span></div>
+      <div style="text-align:center;font-size:12px;color:var(--on-surface-variant);margin-top:16px">v${SCHEMA.version} · Device: samsung-a54-001</div>
+    </div>${bottomNav('more')}`;
+}
+
+function renderAudit() {
+  return `${topbar('Audit Log', true, ()=>navigate('more'))}
+    <div class="content fade-in">
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <select class="form-input" style="flex:1;font-size:13px"><option>All Users</option>${SCHEMA.seedData.users.map(u=>`<option>${u.display_name}</option>`).join('')}</select>
+        <select class="form-input" style="flex:1;font-size:13px"><option>All Actions</option><option>LOGIN</option><option>STOCK_IN</option><option>STOCK_OUT</option><option>TRANSACTION_FINALIZED</option><option>REVERSAL_CREATED</option></select>
+      </div>
+      ${state.auditLogs.map(a => `<div class="movement-row">
+        <div class="time">${a.time} · ${a.device}</div>
+        <div class="desc"><strong>${a.user}</strong></div>
+        <div class="desc"><span class="badge ${a.action.includes('FINAL')?'finalized':a.action.includes('LOGIN')?'filled':'empty'}" style="font-size:11px">${a.action}</span></div>
+        <div class="user">${a.entity}</div>
+      </div>`).join('')}
+    </div>`;
+}
+
+function renderSyncStatus() {
+  return `${topbar('Sync Status', true, ()=>navigate('more'))}
+    <div class="content fade-in">
+      <div class="card"><div style="display:flex;align-items:center;gap:8px"><span class="sync-dot ${state.online?'online':'offline'}"></span><strong>${state.online?'Online':'Offline'}</strong></div><div style="font-size:13px;color:var(--on-surface-variant);margin-top:4px;display:flex;align-items:center;gap:4px">${icon('clock','icon-sm')} Last sync: 5 min ago</div></div>
+      <div class="summary-grid">
+        <div class="summary-card"><div class="value" style="color:var(--sync-pending)">${state.syncPending}</div><div class="label">Pending</div></div>
+        <div class="summary-card"><div class="value" style="color:var(--sync-fail)">0</div><div class="label">Failed</div></div>
+      </div>
+      <div class="section-header">Pending Items</div>
+      <div class="card" style="font-size:13px;display:flex;align-items:flex-start;gap:8px">${icon('circle','icon-sm')}<div>INVENTORY_MOVEMENT<br><span style="color:var(--on-surface-variant)">Stock In · 11kg Petron · +50 · Queued 06:30</span></div></div>
+      <div class="card" style="font-size:13px;display:flex;align-items:flex-start;gap:8px">${icon('circle','icon-sm')}<div>OUTGOING_TRANSACTION<br><span style="color:var(--on-surface-variant)">OUT-20260326-0001 · 30 items · Queued 08:20</span></div></div>
+      <div class="card" style="font-size:13px;display:flex;align-items:flex-start;gap:8px">${icon('circle','icon-sm')}<div>SIGNATURE_RECORD<br><span style="color:var(--on-surface-variant)">sig-001 · Juan Dela Cruz · Queued 08:18</span></div></div>
+      <button class="btn btn-primary" onclick="state.syncPending=0;render();showSnack('Sync completed!')" style="display:flex;align-items:center;justify-content:center;gap:6px">${icon('refreshCw','icon-sm')} SYNC NOW</button>
+      <button class="btn btn-ghost" style="margin-top:8px" onclick="showSnack('Synced records cleared')">Clear Synced Records</button>
+    </div>`;
+}
+
+// ============================================================
+// COMPONENTS
+// ============================================================
+function topbar(title, showBack, backFn) {
+  const backAction = backFn ? `(${backFn.toString()})()` : (showBack ? 'back()' : '');
+  return `<div class="topbar">${showBack ? `<span class="back" onclick="${backAction || 'back()'}">${icon('chevronLeft')}</span>` : ''}<span class="title">${title}</span></div>
+    <div class="offline-banner ${state.online?'':'show'}">${icon('cloudOff','icon-sm')} Working offline — changes will sync when connected</div>`;
+}
+
+function bottomNav(active) {
+  const tabs = [
+    { id:'dashboard', label:'Dashboard', ic:'grid' },
+    { id:'inventory', label:'Inventory', ic:'package' },
+    { id:'outgoing', label:'Outgoing', ic:'truck' },
+    { id:'receipts', label:'Receipts', ic:'fileText' },
+    { id:'more', label:'More', ic:'menu' }
+  ];
+  return `<div class="bottomnav">${tabs.map(t =>
+    `<div class="tab ${t.id===active?'active':''}" onclick="navigate('${t.id}')">
+      ${icon(t.ic)} ${t.label}
+      ${t.id==='outgoing'&&state.transactions.filter(x=>x.status==='DRAFT').length ? `<span class="nav-badge">${state.transactions.filter(x=>x.status==='DRAFT').length}</span>` : ''}
+    </div>`).join('')}</div>`;
+}
+
+function stepper(current) {
+  let html = '<div class="stepper">';
+  for(let i=1; i<=6; i++) {
+    if(i>1) html += `<div class="step-line ${i<=current?'done':''}"></div>`;
+    html += `<div class="step-dot ${i===current?'active':i<current?'done':''}">${i<current?icon('check','icon-sm'):i}</div>`;
+  }
+  return html + '</div>';
+}
+
+// ============================================================
+// ACTIONS
+// ============================================================
+function doLogin() {
+  const username = document.getElementById('login-user').value;
+  const user = SCHEMA.seedData.users.find(u => u.username === username);
+  if(user) { state.user = user; state.pinDigits = 0; navigate('dashboard'); }
+  else showSnack('User not found');
+}
+
+function pinKey(k) {
+  if(k==='del') { state.pinDigits = Math.max(0, (state.pinDigits||0)-1); }
+  else { state.pinDigits = (state.pinDigits||0)+1; }
+  if(state.pinDigits >= 4) { setTimeout(()=>navigate('dashboard'), 300); }
+  render();
+}
+
+function addQty(n) {
+  const el = document.getElementById('si-qty');
+  el.value = parseInt(el.value||0) + n;
+}
+
+function doStockIn() {
+  const typeId = document.getElementById('si-type').value;
+  const status = document.getElementById('si-status').value;
+  const qty = parseInt(document.getElementById('si-qty').value);
+  const notes = document.getElementById('si-notes').value;
+  if(qty <= 0) { showSnack('Quantity must be positive'); return; }
+  if(!state.stock[typeId]) state.stock[typeId] = { FILLED:0, EMPTY:0, FOR_REFILL:0, DAMAGED:0, FOR_RETURN:0 };
+  state.stock[typeId][status] += qty;
+  state.movements.unshift({ type:'STOCK_IN', tank:getTankType(typeId).name, status, qty, user:state.user.display_name, time:timeStr(), notes:notes||'Manual entry' });
+  state.syncPending++;
+  showSnack(`+${qty} ${getTankType(typeId).name} (${status}) received`);
+  navigate('inventory');
+}
+
+function doAdjust() {
+  const typeId = document.getElementById('adj-type').value;
+  const status = document.getElementById('adj-status').value;
+  const qty = parseInt(document.getElementById('adj-qty').value);
+  const reason = document.getElementById('adj-reason').value;
+  const dir = document.querySelector('input[name="adj-dir"]:checked').value;
+  if(qty<=0) { showSnack('Quantity must be positive'); return; }
+  if(!reason.trim()) { showSnack('Reason is required'); return; }
+  if(!state.stock[typeId]) state.stock[typeId] = { FILLED:0, EMPTY:0, FOR_REFILL:0, DAMAGED:0, FOR_RETURN:0 };
+  if(dir==='decrease' && state.stock[typeId][status] < qty) { showSnack(`Insufficient stock: ${state.stock[typeId][status]} available`); return; }
+  state.stock[typeId][status] += (dir==='increase' ? qty : -qty);
+  state.movements.unshift({ type:'ADJUSTMENT', tank:getTankType(typeId).name, status, qty, user:state.user.display_name, time:timeStr(), notes:reason });
+  showSnack(`Adjustment: ${dir==='increase'?'+':'-'}${qty} ${getTankType(typeId).name} (${status})`);
+  navigate('inventory');
+}
+
+function startNewOutgoing() {
+  const seq = state.transactions.length + 1;
+  const dateStr = new Date().toISOString().slice(0,10).replace(/-/g,'');
+  state.draft = { id:uid(), receipt_number:`OUT-${dateStr}-${String(seq).padStart(4,'0')}`, customer_id:null, truck_id:null, items:[], notes:'', status:'DRAFT' };
+  state.draftStep = 1;
+  navigate('outgoing-flow');
+}
+
+function resumeDraft(id) {
+  const t = state.transactions.find(x=>x.id===id);
+  if(t && t.status==='DRAFT') { state.draft = {...t}; state.draftStep = t.items.length > 0 ? (t.notes ? 4 : 3) : (t.customer_id ? 2 : 1); navigate('outgoing-flow'); }
+}
+
+function selectCustomer(id) { state.draft.customer_id = id; state.draft.truck_id = null; render(); }
+function selectTruck(id) { state.draft.truck_id = id; render(); }
+
+function addDraftItem() {
+  const typeId = document.getElementById('item-type').value;
+  const status = document.getElementById('item-status').value;
+  const qty = parseInt(document.getElementById('item-qty').value);
+  if(qty<=0) { showSnack('Quantity must be positive'); return; }
+  const avail = (state.stock[typeId]||{})[status] || 0;
+  if(qty > avail) { showSnack(`Insufficient stock: ${avail} available, ${qty} requested`); return; }
+  const existing = state.draft.items.find(i => i.tank_type_id===typeId && i.tank_status===status);
+  if(existing) { showSnack('Already added — edit existing item'); return; }
+  state.draft.items.push({ tank_type_id:typeId, tank_status:status, quantity:qty });
+  render();
+  showSnack(`Added ${qty}x ${getTankType(typeId).name}`);
+}
+
+function removeDraftItem(idx) { state.draft.items.splice(idx, 1); render(); }
+
+function saveNotes() {
+  const notes = document.getElementById('flow-notes').value;
+  if(!notes.trim()) { showSnack('Notes are required'); return; }
+  state.draft.notes = notes;
+  state.draftStep = 4;
+  render();
+}
+
+function saveDraftAndExit() {
+  const idx = state.transactions.findIndex(t => t.id === state.draft.id);
+  if(idx >= 0) state.transactions[idx] = {...state.draft};
+  else state.transactions.push({...state.draft});
+  showSnack('Saved as draft');
+  navigate('outgoing');
+}
+
+function finalizeTransaction() {
+  const d = state.draft;
+  d.items.forEach(item => {
+    if(state.stock[item.tank_type_id]) {
+      state.stock[item.tank_type_id][item.tank_status] -= item.quantity;
+    }
+  });
+  d.status = 'FINALIZED';
+  d.total_items = d.items.reduce((a,i)=>a+i.quantity, 0);
+  d.finalized_at = now();
+  const idx = state.transactions.findIndex(t => t.id === d.id);
+  if(idx >= 0) state.transactions[idx] = {...d};
+  else state.transactions.unshift({...d});
+  const c = getCustomer(d.customer_id);
+  const tr = d.truck_id ? getTruck(d.truck_id) : null;
+  state.receipts.unshift({
+    id: uid(), receipt_number: d.receipt_number, transaction_id: d.id,
+    customer_name: c.name, truck_plate: tr?.plate_number || null,
+    total_items: d.total_items, notes: d.notes, created_by_name: state.user.display_name,
+    finalized_at: now(), sync_status: 'PENDING',
+    items_snapshot: d.items.map(i => ({ name: getTankType(i.tank_type_id).name, status: i.tank_status, quantity: i.quantity }))
+  });
+  d.items.forEach(item => {
+    state.movements.unshift({ type:'STOCK_OUT', tank:getTankType(item.tank_type_id).name, status:item.tank_status, qty:item.quantity, user:state.user.display_name, time:timeStr(), notes:d.receipt_number });
+  });
+  state.auditLogs.unshift({ action:'TRANSACTION_FINALIZED', user:state.user.display_name, entity:`${d.receipt_number} · ${d.total_items} items`, time:timeStr(), device:'Samsung A54' });
+  state.syncPending += 3;
+  state.draftStep = 7;
+  render();
+}
+
+function toggleCheck(el) {
+  const cb = el.querySelector('.checkbox');
+  cb.classList.toggle('checked');
+}
+
+// ============================================================
+// SIGNATURE CANVAS
+// ============================================================
+let sigDrawing = false;
+function initSigCanvas() {
+  const canvas = document.getElementById('sig-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  ctx.strokeStyle = '#1B1B1B'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+  canvas.addEventListener('pointerdown', e => { sigDrawing = true; ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); });
+  canvas.addEventListener('pointermove', e => { if(sigDrawing) { ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); } });
+  canvas.addEventListener('pointerup', () => { sigDrawing = false; });
+  canvas.addEventListener('pointerleave', () => { sigDrawing = false; });
+}
+function clearSig() { const c = document.getElementById('sig-canvas'); if(c) c.getContext('2d').clearRect(0,0,c.width,c.height); }
+
+// ============================================================
+// EVENT BINDING
+// ============================================================
+function bindEvents() {
+  setTimeout(initSigCanvas, 50);
+  const siQty = document.getElementById('si-qty');
+  if(siQty) {
+    const update = () => {
+      const typeId = document.getElementById('si-type').value;
+      const status = document.getElementById('si-status').value;
+      const qty = parseInt(siQty.value) || 0;
+      const current = (state.stock[typeId]||{})[status] || 0;
+      document.getElementById('si-current').textContent = `Current stock: ${current} ${status}`;
+      const preview = document.getElementById('si-preview');
+      if(qty > 0) { preview.style.display = 'block'; document.getElementById('si-preview-text').textContent = `${current} current + ${qty} incoming = ${current+qty}`; }
+      else { preview.style.display = 'none'; }
+    };
+    siQty.addEventListener('input', update);
+    const siType = document.getElementById('si-type'); if(siType) siType.addEventListener('change', update);
+    const siStat = document.getElementById('si-status'); if(siStat) siStat.addEventListener('change', update);
+  }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+loadSchema();
+</script>
+</body>
+</html>
