@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/prototype",
+      "destination": "/prototype/index.html"
+    },
+    {
+      "source": "/prototype/",
+      "destination": "/prototype/index.html"
+    },
+    {
+      "source": "/design-system",
+      "destination": "/design-system/index.html"
+    },
+    {
+      "source": "/design-system/",
+      "destination": "/design-system/index.html"
+    }
+  ]
+}

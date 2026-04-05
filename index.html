@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LPG Inventory Workspace</title>
+  <meta
+    name="description"
+    content="Deployment entry point for the LPG Inventory prototype, design system, and supporting project assets."
+  >
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;0,9..40,800;1,9..40,400&family=JetBrains+Mono:wght@500;700&display=swap"
+    rel="stylesheet"
+  >
+  <style>
+    :root {
+      --primary: #1b5e20;
+      --primary-light: #2e7d32;
+      --primary-container: #c8e6c9;
+      --accent: #e65100;
+      --accent-container: #ffe0b2;
+      --background: #f1f8e9;
+      --surface: #fffaf0;
+      --surface-2: #f7efe1;
+      --text: #1b1b1b;
+      --muted: #546e52;
+      --outline: #c5d9c3;
+      --shadow: 0 18px 40px rgba(27, 94, 32, 0.12);
+      --radius-lg: 24px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --font-sans: "DM Sans", "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(200, 230, 201, 0.85), transparent 34%),
+        radial-gradient(circle at bottom right, rgba(255, 224, 178, 0.85), transparent 30%),
+        linear-gradient(160deg, #eef7e7 0%, #f8f4ea 54%, #f1f8e9 100%);
+      line-height: 1.5;
+    }
+
+    .shell {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+    }
+
+    .hero {
+      background:
+        linear-gradient(135deg, rgba(27, 94, 32, 0.96), rgba(46, 125, 50, 0.88)),
+        linear-gradient(135deg, rgba(230, 81, 0, 0.16), transparent);
+      color: #fff;
+      border-radius: 32px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -80px -110px auto;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: rgba(255, 224, 178, 0.18);
+      filter: blur(4px);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 18px 0 12px;
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      line-height: 0.98;
+      letter-spacing: -0.05em;
+      max-width: 10ch;
+    }
+
+    .hero-copy {
+      max-width: 640px;
+      font-size: 1.05rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 700;
+      transition: transform 150ms ease, opacity 150ms ease, background 150ms ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: #fff;
+      color: var(--primary);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 24px;
+    }
+
+    .card {
+      background: rgba(255, 250, 240, 0.94);
+      border: 1px solid rgba(197, 217, 195, 0.9);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: 0 10px 24px rgba(27, 94, 32, 0.08);
+      backdrop-filter: blur(6px);
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 1.4rem;
+      color: var(--primary);
+      letter-spacing: -0.03em;
+    }
+
+    .card p {
+      margin: 12px 0 0;
+      color: var(--muted);
+    }
+
+    .meta {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--primary-container);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .quick-links {
+      margin-top: 26px;
+      padding: 22px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--outline);
+      box-shadow: 0 10px 24px rgba(27, 94, 32, 0.06);
+    }
+
+    .quick-links h3 {
+      margin: 0 0 10px;
+      color: var(--primary);
+      font-size: 1.15rem;
+    }
+
+    .quick-links p {
+      margin: 0 0 16px;
+      color: var(--muted);
+    }
+
+    .quick-links ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .quick-links li + li {
+      margin-top: 10px;
+    }
+
+    a {
+      color: var(--accent);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.92em;
+      background: var(--surface-2);
+      padding: 0.15em 0.4em;
+      border-radius: 6px;
+    }
+
+    @media (max-width: 720px) {
+      .shell {
+        width: min(100% - 20px, 1120px);
+        padding-top: 12px;
+      }
+
+      .hero {
+        padding: 22px;
+      }
+
+      h1 {
+        max-width: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">Vercel-ready static workspace</div>
+      <h1>LPG Inventory Project Hub</h1>
+      <p class="hero-copy">
+        This root page makes the repository deploy cleanly on Vercel. Use it as the public entry point, then jump into the interactive prototype or the design system showcase.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="/prototype">Open Prototype</a>
+        <a class="btn btn-secondary" href="/design-system">Open Design System</a>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>Prototype</h2>
+        <p>
+          The mobile-style LPG inventory walkthrough lives at <code>/prototype</code>. It uses the shared JSON schema already in this repository.
+        </p>
+        <span class="meta">Primary demo</span>
+      </article>
+
+      <article class="card">
+        <h2>Design System</h2>
+        <p>
+          The color, typography, spacing, and component reference page lives at <code>/design-system</code>.
+        </p>
+        <span class="meta">Reference page</span>
+      </article>
+
+      <article class="card">
+        <h2>GitHub + Vercel Flow</h2>
+        <p>
+          Import this repo into Vercel, keep the root directory as the repository root, and deploy. Future pushes to GitHub will trigger new deployments automatically.
+        </p>
+        <span class="meta">Beginner friendly</span>
+      </article>
+    </section>
+
+    <section class="quick-links">
+      <h3>What This Deploy Exposes</h3>
+      <p>
+        The deployment is set up for simple static hosting. The main pages you’ll use are:
+      </p>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/prototype">Prototype</a></li>
+        <li><a href="/design-system">Design System</a></li>
+        <li><a href="/shared/app-schema.json">Shared App Schema</a></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
